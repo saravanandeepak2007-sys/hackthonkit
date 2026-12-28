@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "enum": [
+        "ai",
+        "management",
+        "iot",
+        "digital-twin",
+        "other"
+      ]
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "crud",
+          "admin",
+          "ingest",
+          "mqtt",
+          "inference",
+          "scene",
+          "state",
+          "read"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "users": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "auth": {
+      "enum": [
+        "none",
+        "demo",
+        "sessions",
+        "managed"
+      ]
+    },
+    "writes": {
+      "enum": [
+        "light",
+        "concurrent"
+      ]
+    },
+    "updates": {
+      "enum": [
+        "manual",
+        "periodic",
+        "push",
+        "duplex"
+      ]
+    },
+    "external_api": {
+      "enum": [
+        "none",
+        "required"
+      ]
+    },
+    "connectivity": {
+      "enum": [
+        "offline",
+        "lan",
+        "internet"
+      ]
+    },
+    "deployment": {
+      "enum": [
+        "loopback",
+        "lan",
+        "hosted"
+      ]
+    },
+    "ram_gb": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "free_disk_gb": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "gpu": {
+      "enum": [
+        "none",
+        "available",
+        "unknown"
+      ]
+    },
+    "model_fit_verified": {
+      "type": "boolean"
+    },
+    "ready": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "broker",
+          "postgres",
+          "scene",
+          "identity",
+          "api",
+          "hosting",
+          "load-test",
+          "tls"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "budget_inr": {
+      "const": 0
+    },
+    "hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 6
+    }
+  },
+  "required": [
+    "category",
+    "features",
+    "users",
+    "auth",
+    "writes",
+    "updates",
+    "external_api",
+    "connectivity",
+    "deployment",
+    "ram_gb",
+    "free_disk_gb",
+    "gpu",
+    "model_fit_verified",
+    "ready",
+    "budget_inr",
+    "hours"
+  ],
+  "additionalProperties": false
+}

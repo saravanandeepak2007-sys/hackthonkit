@@ -1,0 +1,23 @@
+{
+  "category": "iot",
+  "features": [
+    "ingest",
+    "mqtt"
+  ],
+  "users": 12,
+  "auth": "demo",
+  "writes": "light",
+  "updates": "periodic",
+  "external_api": "none",
+  "connectivity": "lan",
+  "deployment": "loopback",
+  "ram_gb": 8,
+  "free_disk_gb": 12,
+  "gpu": "none",
+  "model_fit_verified": false,
+  "ready": [
+    "broker"
+  ],
+  "budget_inr": 0,
+  "hours": 6
+}

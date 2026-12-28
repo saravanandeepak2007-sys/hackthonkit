@@ -1,0 +1,41 @@
+{
+  "postgres": {
+    "domain": "db.example.invalid",
+    "database": "demo",
+    "role": "demo_reader",
+    "ca_file": "demo-ca.pem"
+  },
+  "httpx": {
+    "domain": "api.example.invalid",
+    "path": "/v1/status"
+  },
+  "supabase": {
+    "domain": "synthetic.supabase.co",
+    "table": "items"
+  },
+  "websocket": {
+    "timeout": 3
+  },
+  "mqtt": {
+    "domain": "broker.example.invalid",
+    "username": "demo_device",
+    "ca_file": "demo-ca.pem"
+  },
+  "redis": {
+    "domain": "cache.example.invalid",
+    "user": "demo_reader",
+    "ca_file": "demo-ca.pem"
+  },
+  "ollama": {
+    "model": "synthetic:small",
+    "prompt": "Describe a simulated reading."
+  },
+  "twin": {
+    "allowed_asset": "sensor_1",
+    "last_revision": 1
+  },
+  "openusd": {
+    "allowed_asset": "sensor_1",
+    "last_revision": 1
+  }
+}

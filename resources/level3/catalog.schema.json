@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "resources": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^https://[^/\\s]+/"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "license": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "install": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "python": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "windows11": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "hardware": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "complexity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "access": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "security": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "fallback": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          },
+          "last_verified": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "tested",
+              "mock-tested",
+              "installed",
+              "documented",
+              "unavailable"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 5,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "sources",
+          "license",
+          "install",
+          "python",
+          "windows11",
+          "hardware",
+          "complexity",
+          "plan",
+          "access",
+          "security",
+          "fallback",
+          "last_verified",
+          "status",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "required": [
+        "fastapi",
+        "django",
+        "sqlite",
+        "postgres",
+        "supabase",
+        "pocketbase",
+        "appwrite",
+        "local-auth",
+        "managed-auth",
+        "polling",
+        "sse",
+        "websocket",
+        "local-cache",
+        "redis",
+        "mqtt",
+        "mosquitto",
+        "httpx",
+        "ollama",
+        "twin",
+        "openusd"
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "resources"
+  ],
+  "additionalProperties": false
+}

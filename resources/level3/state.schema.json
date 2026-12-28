@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "time_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "metric": {
+      "const": "temperature_c"
+    },
+    "value": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 300
+    }
+  },
+  "required": [
+    "version",
+    "asset",
+    "revision",
+    "time_ms",
+    "metric",
+    "value"
+  ],
+  "additionalProperties": false
+}

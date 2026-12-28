@@ -54,7 +54,24 @@ def serve(command, cwd, env):
                 yield client
         finally:
             if process.poll() is None:
-                process.terminate()
+                if os.name == "nt":
+                    # The venv launcher can exit before its interpreter releases SQLite.
+                    # Stop only this test-owned process tree before removing test data.
+                    subprocess.run(
+                        [
+                            str(Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"),
+                            "/PID",
+                            str(process.pid),
+                            "/T",
+                            "/F",
+                        ],
+                        check=True,
+                        capture_output=True,
+                        timeout=10,
+                        creationflags=subprocess.CREATE_NO_WINDOW,
+                    )
+                else:
+                    process.terminate()
                 try:
                     process.wait(timeout=10)
                 except subprocess.TimeoutExpired:

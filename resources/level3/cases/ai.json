@@ -1,0 +1,21 @@
+{
+  "category": "ai",
+  "features": [
+    "inference",
+    "read"
+  ],
+  "users": 3,
+  "auth": "demo",
+  "writes": "light",
+  "updates": "manual",
+  "external_api": "none",
+  "connectivity": "offline",
+  "deployment": "loopback",
+  "ram_gb": 16,
+  "free_disk_gb": 24,
+  "gpu": "none",
+  "model_fit_verified": true,
+  "ready": [],
+  "budget_inr": 0,
+  "hours": 6
+}

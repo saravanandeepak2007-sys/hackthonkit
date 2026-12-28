@@ -1,0 +1,206 @@
+"""Deterministic planning only. Never installs, provisions or approves anything."""
+
+import argparse
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from .common import parse_json
+
+DATA = Path(__file__).resolve().parents[2] / "resources/level3"
+
+
+def load(name):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+
+def select(req):
+    errors = list(Draft202012Validator(load("requirements.schema.json")).iter_errors(req))
+    if errors:
+        raise ValueError("Invalid brief at " + errors[0].json_path)
+    catalog = load("catalog.json")["resources"]
+    features, ready = set(req["features"]), set(req["ready"])
+    network, deployment = req["connectivity"], req["deployment"]
+    auth = req["auth"]
+    blocks = []
+    needs = {}
+    minutes = 0
+    risks = [
+        "Cost ceiling INR 0. Recheck remaining quotas and no-billing terms before any hosted use.",
+        f"Hardware assumption: {req['ram_gb']} GiB RAM, {req['free_disk_gb']} GiB free, GPU {req['gpu']}. Measure peak use.",
+        f"Exercise {req['users']} simultaneous users and the actual write rate before relying on estimates.",
+    ]
+
+    def need(key, reason, added, prerequisite=None):
+        nonlocal minutes
+        needs[key] = reason
+        minutes += added
+        if prerequisite and prerequisite not in ready:
+            blocks.append(f"{key} requires verified {prerequisite} readiness")
+
+    if req["ram_gb"] < 4 or req["free_disk_gb"] < 2:
+        risks.append("Tight hardware headroom. Rehearse under load with the frontend open")
+        if "load-test" not in ready:
+            blocks.append("Verify hardware headroom on the target machine")
+    if req["users"] > 50 and "load-test" not in ready:
+        blocks.append("Rehearse expected load before committing to this capacity")
+    if deployment == "hosted" and (network != "internet" or "hosting" not in ready):
+        blocks.append(
+            "Hosted deployment needs internet and an independently verified zero-cost host"
+        )
+    if deployment == "lan" and network == "offline":
+        blocks.append("LAN deployment requires local connectivity")
+    if deployment != "loopback" and ("tls" not in ready or auth in {"demo", "none"}):
+        blocks.append("Non-loopback use needs approved TLS and real identity controls")
+    if "admin" in features and auth != "sessions":
+        blocks.append("Admin requires Django sessions in this catalog")
+    if auth in {"sessions", "demo"}:
+        need(
+            "local-auth",
+            "Local session and CSRF controls"
+            if auth == "sessions"
+            else "Disposable loopback identities",
+            20,
+        )
+    if auth == "managed":
+        need("managed-auth", "Delegated login is mandatory", 55, "identity")
+        if req["users"] > 50000:
+            blocks.append(
+                "Simultaneous users exceed the catalog's Free monthly active user allowance"
+            )
+    if req["external_api"] == "required":
+        need("httpx", "Bounded outbound HTTPS calls", 35, "api")
+    if (auth == "managed" or req["external_api"] == "required") and network != "internet":
+        blocks.append("Mandatory remote service cannot run offline. Fixtures are rehearsal only")
+    if req["writes"] == "concurrent":
+        need("postgres", "Sustained concurrent writers require a shared database", 45, "postgres")
+    else:
+        need("sqlite", "Light writes fit one local file with short transactions", 0)
+        if deployment == "hosted":
+            risks.append(
+                "Confirm a single worker with persistent local storage or revise the brief"
+            )
+    if "inference" in features:
+        need("ollama", "Required inference with locally licensed weights", 50)
+        if not req["model_fit_verified"]:
+            blocks.append(
+                "Prove model rights, local availability, memory and latency on the target machine"
+            )
+        risks.append("Allow time for cold starts. No hosted model fallback")
+    if "mqtt" in features:
+        need("mqtt", "Device protocol is mandatory", 40, "broker")
+        need("mosquitto", "Approved local MQTT broker for this profile", 10)
+        risks.append("Verify device ACLs, duplicate delivery and bounded reconnects")
+    if "state" in features or "scene" in features or "mqtt" in features:
+        need("twin", "Validate versioned telemetry before consumers use it", 15)
+    if "scene" in features:
+        need("openusd", "A USD consumer is mandatory", 35, "scene")
+        risks.append("Preflight asset rights, scene size and layer permissions")
+    if "ingest" in features and "mqtt" not in features:
+        minutes += 20
+        risks.append("Prefer authenticated HTTP ingestion unless devices mandate a broker")
+    if "crud" in features:
+        minutes += 25
+    if auth == "none":
+        risks.append("An unauthenticated demo is limited to synthetic public data on loopback")
+
+    # Estimates include design, schema, one thin API workflow, tests and demo rehearsal.
+    frameworks = {
+        "fastapi": (
+            140,
+            "Typed HTTP API and async processing",
+            "Add any admin or browser identity design separately",
+        ),
+        "django": (
+            155,
+            "Built-in sessions, ORM and admin",
+            "Implement and test JSON writes separately from the read-only API",
+        ),
+    }
+    channels = {
+        "manual": [(None, 0)],
+        "periodic": [("polling", 10), ("sse", 40)],
+        "push": [("sse", 40), ("websocket", 60)],
+        "duplex": [("websocket", 60)],
+    }[req["updates"]]
+    options = []
+    excluded = {
+        "redis": "No measured shared-cache bottleneck",
+        "microservices": "Extra deployments and coordination without a mandatory isolation boundary",
+        "appwrite": "Free quotas unverified and self-hosting adds operational work",
+        "pocketbase": "Separate platform and migration risks without a required capability",
+    }
+    if "postgres" not in needs:
+        excluded["postgres"] = "No sustained concurrent-write requirement"
+    if "mqtt" not in needs:
+        excluded["mqtt"] = "No mandatory MQTT device protocol"
+    if "ollama" not in needs:
+        excluded["ollama"] = "No inference requirement"
+    for framework, (base, reason, tradeoff) in frameworks.items():
+        if framework == "fastapi" and (auth == "sessions" or "admin" in features):
+            excluded[framework] = "No reviewed browser session or admin starter"
+            continue
+        for channel, extra in channels:
+            if channel == "websocket" and framework == "django":
+                continue  # no Channels stack in this toolkit
+            stack = {framework: reason, **needs}
+            if channel:
+                stack[channel] = catalog[channel]["purpose"]
+            effort = minutes + base + extra
+            caveat = tradeoff
+            if framework == "django" and channel == "sse":
+                effort += 35
+                caveat += ". Add an async iterator and ASGI deployment for streaming"
+            if framework == "django" and auth == "demo":
+                caveat += ". Use local sessions for the demo"
+            if channel == "websocket":
+                caveat += ". Review ASGI driver compatibility and connection lifecycle"
+            if channel == "polling":
+                caveat += ". Update delay is at least one interval in the worst case"
+            if channel == "sse":
+                caveat += ". Use an authenticated streaming client for header-based auth"
+            options.append(
+                dict(
+                    resources=list(stack),
+                    reasons=stack,
+                    tradeoff=caveat,
+                    estimated_minutes=effort,
+                    within_time=effort <= req["hours"] * 60,
+                    fallbacks={k: catalog[k]["fallback"] for k in stack},
+                )
+            )
+    feasible = sorted(
+        (o for o in options if o["within_time"]), key=lambda o: o["estimated_minutes"]
+    )
+    if len(feasible) < 2:
+        blocks.append(
+            "Fewer than two supported options fit. Review scope or supply another validated alternative"
+        )
+    return {
+        "category": req["category"],
+        "brief": req,
+        "requires_architecture_approval": True,
+        "implementation_authorized": False,
+        "blockers": blocks,
+        "recommendation": None if blocks else feasible[0]["resources"],
+        "options": sorted(options, key=lambda o: o["estimated_minutes"]),
+        "risks": risks,
+        "excluded": excluded,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("brief", type=Path)
+    args = parser.parse_args()
+    try:
+        result = select(parse_json(args.brief.read_bytes()))
+    except (OSError, ValueError, RecursionError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
+    return 2 if result["blockers"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
