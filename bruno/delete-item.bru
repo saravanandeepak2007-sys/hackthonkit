@@ -1,0 +1,19 @@
+meta {
+  name: Delete own item
+  type: http
+  seq: 10
+}
+delete {
+  url: {{baseUrl}}/api/v1/items/{{itemId}}
+  body: none
+  auth: basic
+}
+auth:basic {
+  username: {{process.env.KIT_DEMO_USERNAME}}
+  password: {{process.env.KIT_DEMO_PASSWORD}}
+}
+tests {
+  test("Delete own item", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

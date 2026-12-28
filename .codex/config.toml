@@ -1,0 +1,4 @@
+# Portable project configuration. No credentials, model entitlement or policy overrides.
+# Optional read-only documentation MCP: enable only if wanted and supported.
+# [mcp_servers.openaiDeveloperDocs]
+# url = "https://developers.openai.com/mcp"

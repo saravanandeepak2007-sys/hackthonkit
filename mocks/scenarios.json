@@ -1,0 +1,9 @@
+{
+  "success": {"status": 200, "body": [{"id": 1, "title": "Synthetic demo task", "completed": false}]},
+  "validation": {"status": 422, "body": {"detail": [{"loc": ["body", "title"], "msg": "Field required", "type": "missing"}]}},
+  "unauthorized": {"status": 401, "body": {"detail": "Invalid credentials"}, "headers": {"WWW-Authenticate": "Basic"}},
+  "forbidden": {"status": 403, "body": {"detail": "Write permission required"}},
+  "missing": {"status": 404, "body": {"detail": "Item not found"}},
+  "rate-limited": {"status": 429, "body": {"detail": "Too many requests"}, "headers": {"Retry-After": "5"}},
+  "server-error": {"status": 500, "body": {"detail": "Internal server error"}}
+}

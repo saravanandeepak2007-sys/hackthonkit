@@ -1,0 +1,24 @@
+meta {
+  name: Create item
+  type: http
+  seq: 3
+}
+post {
+  url: {{baseUrl}}/api/v1/items
+  body: json
+  auth: basic
+}
+auth:basic {
+  username: {{process.env.KIT_DEMO_USERNAME}}
+  password: {{process.env.KIT_DEMO_PASSWORD}}
+}
+body:json {
+  {"title":"Synthetic Bruno task","completed":false}
+}
+tests {
+  test("Created", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().title).to.equal("Synthetic Bruno task");
+    bru.setVar("itemId", res.getBody().id);
+  });
+}

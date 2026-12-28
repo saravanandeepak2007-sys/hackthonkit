@@ -1,0 +1,23 @@
+meta {
+  name: Update own item
+  type: http
+  seq: 5
+}
+put {
+  url: {{baseUrl}}/api/v1/items/{{itemId}}
+  body: json
+  auth: basic
+}
+auth:basic {
+  username: {{process.env.KIT_DEMO_USERNAME}}
+  password: {{process.env.KIT_DEMO_PASSWORD}}
+}
+body:json {
+  {"title":"Updated synthetic task","completed":true}
+}
+tests {
+  test("Update own item", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().completed).to.equal(true);
+  });
+}

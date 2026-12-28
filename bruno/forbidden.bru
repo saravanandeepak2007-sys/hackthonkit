@@ -1,0 +1,23 @@
+meta {
+  name: Read only cannot write
+  type: http
+  seq: 8
+}
+post {
+  url: {{baseUrl}}/api/v1/items
+  body: json
+  auth: basic
+}
+auth:basic {
+  username: {{process.env.KIT_READONLY_USERNAME}}
+  password: {{process.env.KIT_DEMO_PASSWORD}}
+}
+body:json {
+  {"title":"Must not be created"}
+}
+tests {
+  test("Read only cannot write", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().detail).to.equal("Write permission required");
+  });
+}

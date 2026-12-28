@@ -1,0 +1,16 @@
+meta {
+  name: Missing authentication
+  type: http
+  seq: 6
+}
+get {
+  url: {{baseUrl}}/api/v1/items
+  body: none
+  auth: none
+}
+tests {
+  test("Missing authentication", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody().detail).to.be.a("string");
+  });
+}

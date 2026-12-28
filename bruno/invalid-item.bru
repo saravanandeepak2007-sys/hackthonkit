@@ -1,0 +1,23 @@
+meta {
+  name: Invalid input
+  type: http
+  seq: 7
+}
+post {
+  url: {{baseUrl}}/api/v1/items
+  body: json
+  auth: basic
+}
+auth:basic {
+  username: {{process.env.KIT_DEMO_USERNAME}}
+  password: {{process.env.KIT_DEMO_PASSWORD}}
+}
+body:json {
+  {"title":""}
+}
+tests {
+  test("Invalid input", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().detail).to.be.an("array");
+  });
+}

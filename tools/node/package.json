@@ -1,0 +1,19 @@
+{
+  "name": "hackathon-backend-kit-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Repository-local Mockoon and Bruno CLIs",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@mockoon/cli": "9.12.0",
+    "@usebruno/cli": "4.4.0"
+  },
+  "overrides": {
+    "axios@1.21.0": "1.22.0",
+    "@usebruno/requests@0.23.0": {
+      "ws": "8.23.4"
+    }
+  }
+}

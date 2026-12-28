@@ -1,0 +1,191 @@
+[
+  {
+    "filename": "scripts/build_mockoon.py",
+    "test_id": "B404",
+    "code": "5 import shutil\n6 import subprocess\n7 import tempfile\n",
+    "reason": "Import alone does not start a process. This script only calls the inspected Node importer below.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/build_mockoon.py",
+    "test_id": "B603",
+    "code": "21         target = Path(directory) / \"import.json\"\n22         subprocess.run(\n23             [\n24                 node,\n25                 str(cli),\n26                 \"import\",\n27                 \"--input\",\n28                 str(ROOT / \"mocks/openapi.json\"),\n29                 \"--output\",\n30                 str(target),\n31                 \"--disable-external-refs\",\n32             ],\n33             check=True,\n34             capture_output=True,\n35             env=native_env(),\n36             timeout=120,\n37         )\n38         environment = json.loads(target.read_text())\n",
+    "reason": "Runs the locked Mockoon importer with a fixed local OpenAPI input, a temporary output path and external references disabled. Uses an argument list, limited environment and timeout. Requires trusted Node on PATH and trusted installed packages.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/native_tools.py",
+    "test_id": "B404",
+    "code": "6 import shutil\n7 import subprocess\n8 import sys\n",
+    "reason": "Import alone does not start a process. The execute helper only runs the pinned CLI commands reviewed below.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/native_tools.py",
+    "test_id": "B603",
+    "code": "41 def execute(command, cwd=ROOT, env=None):\n42     result = subprocess.run(\n43         command,\n44         cwd=cwd,\n45         env=native_env() if env is None else env,\n46         text=True,\n47         encoding=\"utf-8\",\n48         errors=\"replace\",\n49         capture_output=True,\n50         timeout=120,\n51     )\n52     if result.returncode:\n",
+    "reason": "Executes Node for CLI versions, Mockoon import and validation, or a Bruno run on a temporary loopback API. No shell, restricted runtime environment, only synthetic credentials for Bruno, bounded execution, only verified statuses retained. Requires trusted PATH, checkout and package installation.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/quality.py",
+    "test_id": "B404",
+    "code": "5 import re\n6 import subprocess\n7 import sys\n",
+    "reason": "Runs the local Python interpreter with fixed Ruff/Bandit module arguments; no request input and no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/quality.py",
+    "test_id": "B603",
+    "code": "31     ]:\n32         result = subprocess.run(\n33             [str(executable), \"-m\", *args], cwd=ROOT, capture_output=True, text=True\n34         )\n35         (report_dir / (name + \".txt\")).write_text(result.stdout + result.stderr, encoding=\"utf-8\")\n",
+    "reason": "Runs the local Python interpreter with fixed Ruff/Bandit module arguments; no request input and no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/quality.py",
+    "test_id": "B603",
+    "code": "62     ]\n63     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)\n64     (report_dir / \"bandit.json\").write_text(result.stdout, encoding=\"utf-8\")\n",
+    "reason": "Runs the local Python interpreter with fixed Ruff/Bandit module arguments; no request input and no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/run_native.py",
+    "test_id": "B404",
+    "code": "3 import os\n4 import subprocess\n5 import sys\n",
+    "reason": "Runs one repository-owned integration script with the starter interpreter and a fixed argument list; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/run_native.py",
+    "test_id": "B603",
+    "code": "15     sys.exit(\n16         subprocess.run(\n17             [str(executable), str(ROOT / \"scripts/native_tools.py\")], cwd=ROOT\n18         ).returncode\n19     )\n",
+    "reason": "Runs one repository-owned integration script with the starter interpreter and a fixed argument list; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup.py",
+    "test_id": "B404",
+    "code": "3 import argparse\n4 import subprocess\n5 import sys\n",
+    "reason": "Installs from repository lockfiles using a local interpreter; optional wheelhouse is a separate argument. Requires trusted source/manifests; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup.py",
+    "test_id": "B603",
+    "code": "40                 command += [\"--no-index\", \"--find-links\", str(args.wheelhouse.resolve())]\n41             subprocess.run(command, check=True)\n42             subprocess.run([str(executable), \"-m\", \"pip\", \"check\"], check=True)\n",
+    "reason": "Installs from repository lockfiles using a local interpreter; optional wheelhouse is a separate argument. Requires trusted source/manifests; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup.py",
+    "test_id": "B603",
+    "code": "41             subprocess.run(command, check=True)\n42             subprocess.run([str(executable), \"-m\", \"pip\", \"check\"], check=True)\n43         except (OSError, subprocess.CalledProcessError) as error:\n",
+    "reason": "Installs from repository lockfiles using a local interpreter; optional wheelhouse is a separate argument. Requires trusted source/manifests; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup_level2.py",
+    "test_id": "B404",
+    "code": "5 import shutil\n6 import subprocess\n7 import venv\n",
+    "reason": "Runs local Python/pip and the installed npm launcher with fixed install/ci commands and repository lockfiles. No arbitrary input or shell=True; dependency install requires trusted manifests.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup_level2.py",
+    "test_id": "B603",
+    "code": "22         venv.EnvBuilder(with_pip=True).create(folder / \".venv\")\n23     subprocess.run(\n24         [\n25             str(python),\n26             \"-m\",\n27             \"pip\",\n28             \"install\",\n29             \"--disable-pip-version-check\",\n30             \"-r\",\n31             str(folder / \"requirements.lock\"),\n32         ],\n33         check=True,\n34     )\n35     subprocess.run([str(python), \"-m\", \"pip\", \"check\"], check=True)\n",
+    "reason": "Runs local Python/pip and the installed npm launcher with fixed install/ci commands and repository lockfiles. No arbitrary input or shell=True; dependency install requires trusted manifests.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup_level2.py",
+    "test_id": "B603",
+    "code": "34     )\n35     subprocess.run([str(python), \"-m\", \"pip\", \"check\"], check=True)\n36     if args.native:\n",
+    "reason": "Runs local Python/pip and the installed npm launcher with fixed install/ci commands and repository lockfiles. No arbitrary input or shell=True; dependency install requires trusted manifests.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/setup_level2.py",
+    "test_id": "B603",
+    "code": "39             raise RuntimeError(\"Install a supported Node.js runtime before using --native.\")\n40         subprocess.run(\n41             [\n42                 npm,\n43                 \"ci\",\n44                 \"--ignore-scripts\",\n45                 \"--no-fund\",\n46                 \"--cache\",\n47                 str(ROOT / \"reports/npm-cache\"),\n48             ],\n49             cwd=ROOT / \"tools/node\",\n50             check=True,\n51         )\n52 \n",
+    "reason": "Runs local Python/pip and the installed npm launcher with fixed install/ci commands and repository lockfiles. No arbitrary input or shell=True; dependency install requires trusted manifests.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/smoke.py",
+    "test_id": "B404",
+    "code": "5 import socket\n6 import subprocess\n7 import sys\n",
+    "reason": "Starts only test-owned loopback services and migrations using fixed list arguments and temporary databases. No shell; created child processes are cleaned up.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/smoke.py",
+    "test_id": "B603",
+    "code": "28     with tempfile.TemporaryFile(mode=\"w+b\") as log:\n29         process = subprocess.Popen(\n30             command,\n31             cwd=cwd,\n32             env=env,\n33             stdout=log,\n34             stderr=log,\n35             creationflags=subprocess.CREATE_NO_WINDOW if os.name == \"nt\" else 0,\n36         )\n37         try:\n",
+    "reason": "Starts only test-owned loopback services and migrations using fixed list arguments and temporary databases. No shell; created child processes are cleaned up.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/smoke.py",
+    "test_id": "B603",
+    "code": "107         env[\"DJANGO_DB_PATH\"] = str(folder / \"django.sqlite3\")\n108         subprocess.run(\n109             [str(executable), \"manage.py\", \"migrate\", \"--noinput\"],\n110             cwd=django,\n111             env=env,\n112             check=True,\n113             stdout=subprocess.DEVNULL,\n114         )\n115         with serve(\n",
+    "reason": "Starts only test-owned loopback services and migrations using fixed list arguments and temporary databases. No shell; created child processes are cleaned up.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B404",
+    "code": "6 import secrets\n7 import subprocess\n8 import sys\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B603",
+    "code": "30     candidates = (\n31         subprocess.check_output(\n32             git + [\"ls-files\", \"-c\", \"-o\", \"--exclude-standard\", \"-z\"], cwd=ROOT\n33         )\n34         .decode()\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B603",
+    "code": "66     for probe in probes:\n67         if subprocess.run(git + [\"check-ignore\", \"-q\", probe], cwd=ROOT).returncode != 0:\n68             raise RuntimeError(\"Unsafe Git exclusion: \" + probe)\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B603",
+    "code": "69     if (\n70         subprocess.run(\n71             git + [\"check-ignore\", \"-q\", \"starters/fastapi-lite/.env.example\"], cwd=ROOT\n72         ).returncode\n73         != 1\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B603",
+    "code": "75         raise RuntimeError(\"Example configuration should be included in Git\")\n76     tracked = subprocess.check_output(git + [\"ls-files\"], cwd=ROOT, text=True).splitlines()\n77     print(\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify.py",
+    "test_id": "B603",
+    "code": "112             try:\n113                 run = subprocess.run(\n114                     command, cwd=cwd, env=env, text=True, capture_output=True, timeout=180\n115                 )\n116                 output = run.stdout + run.stderr\n",
+    "reason": "Runs fixed Git inspection and local test commands with list arguments. No HTTP input is accepted and no shell is used.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify_level2.py",
+    "test_id": "B404",
+    "code": "3 import json\n4 import subprocess\n5 import sys\n",
+    "reason": "Invokes three fixed repository-owned checker scripts using the current Python interpreter. Failures propagate; no shell.",
+    "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/verify_level2.py",
+    "test_id": "B603",
+    "code": "12     for script in [\"quality.py\", \"verify.py\", \"run_native.py\"]:\n13         result = subprocess.run([sys.executable, str(ROOT / \"scripts\" / script)], cwd=ROOT)\n14         results.append({\"command\": [\"python\", \"scripts/\" + script], \"exit_code\": result.returncode})\n",
+    "reason": "Invokes three fixed repository-owned checker scripts using the current Python interpreter. Failures propagate; no shell.",
+    "reviewed_on": "2026-12-28"
+  }
+]

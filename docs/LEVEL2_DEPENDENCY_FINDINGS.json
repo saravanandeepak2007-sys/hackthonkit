@@ -1,0 +1,486 @@
+{
+  "checked_on": "2026-12-28",
+  "scope": "Repository-local native CLI dependencies; upstream advisories, not demonstrated exploitation in the synthetic localhost workflow",
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 7,
+    "high": 15,
+    "critical": 0,
+    "total": 22
+  },
+  "direct_packages": {
+    "@mockoon/cli": "9.12.0",
+    "@usebruno/cli": "4.4.0"
+  },
+  "entries": [
+    {
+      "package": "@faker-js/faker",
+      "severity": "high",
+      "direct": false,
+      "range": "<=10.4.0",
+      "via": [
+        {
+          "title": "Faker: helpers.fake exploitable into arbritary code execution",
+          "url": "https://github.com/advisories/GHSA-qxc2-j82w-r537",
+          "range": "<=10.4.0"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "9.9.0"
+      ]
+    },
+    {
+      "package": "@mockoon/cli",
+      "severity": "high",
+      "direct": true,
+      "range": ">=1.5.1",
+      "via": [
+        "@mockoon/commons-server",
+        "@oclif/core",
+        "@oclif/plugin-help"
+      ],
+      "fixAvailable": {
+        "name": "@mockoon/cli",
+        "version": "1.5.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "9.12.0"
+      ]
+    },
+    {
+      "package": "@mockoon/commons-server",
+      "severity": "high",
+      "direct": false,
+      "range": ">=2.15.2",
+      "via": [
+        "@faker-js/faker"
+      ],
+      "fixAvailable": {
+        "name": "@mockoon/cli",
+        "version": "1.5.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "9.12.0"
+      ]
+    },
+    {
+      "package": "@oclif/core",
+      "severity": "moderate",
+      "direct": false,
+      "range": "3.22.0 - 5.1.11",
+      "via": [
+        "minimatch"
+      ],
+      "fixAvailable": {
+        "name": "@mockoon/cli",
+        "version": "1.5.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "4.14.0"
+      ]
+    },
+    {
+      "package": "@oclif/plugin-help",
+      "severity": "moderate",
+      "direct": false,
+      "range": "6.0.18 - 6.3.0",
+      "via": [
+        "@oclif/core"
+      ],
+      "fixAvailable": {
+        "name": "@mockoon/cli",
+        "version": "1.5.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "6.3.0"
+      ]
+    },
+    {
+      "package": "@usebruno/cli",
+      "severity": "high",
+      "direct": true,
+      "range": ">=1.20.0",
+      "via": [
+        "@usebruno/js",
+        "@usebruno/requests",
+        "axios",
+        "csv-parse"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "4.4.0"
+      ]
+    },
+    {
+      "package": "@usebruno/js",
+      "severity": "high",
+      "direct": false,
+      "range": "*",
+      "via": [
+        "@usebruno/requests",
+        "axios",
+        "cheerio",
+        "uuid"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "0.56.0"
+      ]
+    },
+    {
+      "package": "@usebruno/requests",
+      "severity": "high",
+      "direct": false,
+      "range": ">=0.8.0",
+      "via": [
+        "@faker-js/faker",
+        "axios",
+        "ws"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "0.23.0"
+      ]
+    },
+    {
+      "package": "axios",
+      "severity": "moderate",
+      "direct": false,
+      "range": "1.0.0 - 1.21.1",
+      "via": [
+        {
+          "title": "Axios: allowAbsoluteUrls bypass can redirect requests from a slash-only baseURL",
+          "url": "https://github.com/advisories/GHSA-26pv-57r2-4g6r",
+          "range": ">=1.0.0 <1.22.0"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "1.21.0"
+      ]
+    },
+    {
+      "package": "cheerio",
+      "severity": "high",
+      "direct": false,
+      "range": ">=0.13.0",
+      "via": [
+        "cheerio-select",
+        "domutils",
+        "htmlparser2",
+        "parse5",
+        "parse5-htmlparser2-tree-adapter",
+        "parse5-parser-stream"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "1.2.0"
+      ]
+    },
+    {
+      "package": "cheerio-select",
+      "severity": "high",
+      "direct": false,
+      "range": ">=1.0.0",
+      "via": [
+        "css-select",
+        "css-what",
+        "domutils"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "2.1.0"
+      ]
+    },
+    {
+      "package": "css-select",
+      "severity": "high",
+      "direct": false,
+      "range": "<=6.0.0",
+      "via": [
+        "css-what",
+        "domutils"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "5.2.2"
+      ]
+    },
+    {
+      "package": "css-what",
+      "severity": "moderate",
+      "direct": false,
+      "range": "2.0.0 - 8.0.0",
+      "via": [
+        {
+          "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+          "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+          "range": ">=3.0.0 <8.1.0"
+        },
+        {
+          "title": "css-what: Deeply nested selectors overflow the parser call stack",
+          "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+          "range": ">=2.0.0 <8.1.0"
+        },
+        {
+          "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+          "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+          "range": ">=3.0.0 <8.1.0"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "6.2.2"
+      ]
+    },
+    {
+      "package": "csv-parse",
+      "severity": "moderate",
+      "direct": false,
+      "range": "<7.0.2",
+      "via": [
+        {
+          "title": "node-csv: Prototype replacement still reachable via columns path",
+          "url": "https://github.com/advisories/GHSA-8cw4-87c7-c6xx",
+          "range": "<7.0.2"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "5.6.0"
+      ]
+    },
+    {
+      "package": "domutils",
+      "severity": "high",
+      "direct": false,
+      "range": "<=4.0.2",
+      "via": [
+        {
+          "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+          "url": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+          "range": ">=1.3.0 <=4.0.2"
+        },
+        {
+          "title": "domutils: Deeply nested documents make find() and findAll() take quadratic time",
+          "url": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+          "range": ">=3.1.0 <=4.0.2"
+        },
+        {
+          "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+          "url": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+          "range": ">=1.1.0 <=4.0.2"
+        },
+        {
+          "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+          "url": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+          "range": ">=1.0.0 <=4.0.2"
+        },
+        {
+          "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+          "url": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+          "range": ">=1.5.0 <=4.0.2"
+        },
+        {
+          "title": "domutils: Nested feed items multiply media objects in getFeed()",
+          "url": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+          "range": ">=2.8.0 <=4.0.2"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "3.2.2"
+      ]
+    },
+    {
+      "package": "htmlparser2",
+      "severity": "high",
+      "direct": false,
+      "range": "3.4.0 - 10.1.0",
+      "via": [
+        "domutils"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "10.1.0"
+      ]
+    },
+    {
+      "package": "minimatch",
+      "severity": "moderate",
+      "direct": false,
+      "range": "7.0.0 - 11.0.7",
+      "via": [
+        {
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "range": ">=7.0.0 <11.0.1"
+        },
+        {
+          "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+          "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+          "range": ">=7.4.0 <=11.0.7"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@mockoon/cli",
+        "version": "1.5.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "10.2.6"
+      ]
+    },
+    {
+      "package": "parse5",
+      "severity": "high",
+      "direct": false,
+      "range": "7.0.0 - 8.1.0",
+      "via": [
+        {
+          "title": "parse5: denial of service through incorrect low-surrogate pairing",
+          "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+          "range": ">=7.0.0 <8.1.1"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "7.3.0"
+      ]
+    },
+    {
+      "package": "parse5-htmlparser2-tree-adapter",
+      "severity": "high",
+      "direct": false,
+      "range": "7.0.0 - 7.1.0",
+      "via": [
+        "parse5"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "7.1.0"
+      ]
+    },
+    {
+      "package": "parse5-parser-stream",
+      "severity": "high",
+      "direct": false,
+      "range": "7.0.0 - 7.1.2",
+      "via": [
+        "parse5"
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "7.1.2"
+      ]
+    },
+    {
+      "package": "uuid",
+      "severity": "moderate",
+      "direct": false,
+      "range": "<11.1.1",
+      "via": [
+        {
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "range": "<11.1.1"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "10.0.0"
+      ]
+    },
+    {
+      "package": "ws",
+      "severity": "high",
+      "direct": false,
+      "range": "8.0.0 - 8.22.2",
+      "via": [
+        {
+          "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+          "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+          "range": ">=8.0.0 <8.23.0"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@usebruno/cli",
+        "version": "3.2.0",
+        "isSemVerMajor": true
+      },
+      "affected_locked_versions": [
+        "8.21.3"
+      ]
+    }
+  ]
+}
