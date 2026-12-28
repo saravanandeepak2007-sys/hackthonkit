@@ -180,21 +180,23 @@ def main():
             password = secrets.token_urlsafe(24)
             env["KIT_DEMO_PASSWORD"] = password
             engine, sessions = connect(server_env["KIT_DATABASE_URL"])
-            Base.metadata.create_all(engine)
-            with sessions() as db:
-                for name, can_write in [
-                    (env["KIT_DEMO_USERNAME"], True),
-                    (env["KIT_READONLY_USERNAME"], False),
-                ]:
-                    db.add(
-                        User(
-                            username=name,
-                            password_hash=password_hasher.hash(password),
-                            can_write=can_write,
+            try:
+                Base.metadata.create_all(engine)
+                with sessions() as db:
+                    for name, can_write in [
+                        (env["KIT_DEMO_USERNAME"], True),
+                        (env["KIT_READONLY_USERNAME"], False),
+                    ]:
+                        db.add(
+                            User(
+                                username=name,
+                                password_hash=password_hasher.hash(password),
+                                can_write=can_write,
+                            )
                         )
-                    )
-                db.commit()
-            engine.dispose()
+                    db.commit()
+            finally:
+                engine.dispose()
             backend = [
                 sys.executable,
                 "-m",

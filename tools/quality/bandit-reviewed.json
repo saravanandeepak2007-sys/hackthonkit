@@ -187,5 +187,12 @@
     "code": "12     for script in [\"quality.py\", \"verify.py\", \"run_native.py\"]:\n13         result = subprocess.run([sys.executable, str(ROOT / \"scripts\" / script)], cwd=ROOT)\n14         results.append({\"command\": [\"python\", \"scripts/\" + script], \"exit_code\": result.returncode})\n",
     "reason": "Invokes three fixed repository-owned checker scripts using the current Python interpreter. Failures propagate; no shell.",
     "reviewed_on": "2026-12-28"
+  },
+  {
+    "filename": "scripts/smoke.py",
+    "test_id": "B603",
+    "code": "59                     # Stop only this test-owned process tree before removing test data.\n60                     subprocess.run(\n61                         [\n62                             str(Path(os.environ[\"SystemRoot\"]) / \"System32/taskkill.exe\"),\n63                             \"/PID\",\n64                             str(process.pid),\n65                             \"/T\",\n66                             \"/F\",\n67                         ],\n68                         check=True,\n69                         capture_output=True,\n70                         timeout=10,\n71                         creationflags=subprocess.CREATE_NO_WINDOW,\n72                     )\n73                 else:\n",
+    "reason": "Uses the Windows system taskkill executable with fixed flags and the PID returned by this test-owned Popen. No shell or request input. Trusted local SystemRoot, a 10-second deadline and checked exit status bound process-tree teardown. Only disposable test processes are terminated.",
+    "reviewed_on": "2026-12-28"
   }
 ]

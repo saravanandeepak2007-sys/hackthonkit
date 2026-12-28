@@ -36,3 +36,4 @@ backups/
 .DS_Store
 Thumbs.db
 bruno/environments/local.bru
+config.local.json

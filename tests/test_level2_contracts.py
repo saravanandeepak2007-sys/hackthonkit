@@ -89,6 +89,8 @@ def test_workflow_structure_and_pins():
         (ROOT / ".github/workflows/backend-quality.yml").read_text(), Loader=yaml.BaseLoader
     )
     assert {"push", "pull_request"} <= set(workflow["on"])
+    for trigger in ("push", "pull_request"):
+        assert "resources/**" in workflow["on"][trigger]["paths"]
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["quality"]
     assert job["runs-on"] == "ubuntu-latest"

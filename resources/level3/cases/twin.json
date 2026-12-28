@@ -1,0 +1,23 @@
+{
+  "category": "digital-twin",
+  "features": [
+    "state",
+    "scene"
+  ],
+  "users": 4,
+  "auth": "demo",
+  "writes": "light",
+  "updates": "push",
+  "external_api": "none",
+  "connectivity": "offline",
+  "deployment": "loopback",
+  "ram_gb": 16,
+  "free_disk_gb": 12,
+  "gpu": "none",
+  "model_fit_verified": false,
+  "ready": [
+    "scene"
+  ],
+  "budget_inr": 0,
+  "hours": 6
+}

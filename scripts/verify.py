@@ -73,6 +73,8 @@ def hygiene():
         "tools/node/.npmrc",
         ".pypirc",
         ".env.local",
+        "config.local.json",
+        "resources/level3/config.local.json",
         "backups/example.zip",
         "private.pfx",
     ]
