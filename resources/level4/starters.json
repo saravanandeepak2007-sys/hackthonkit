@@ -1,0 +1,39 @@
+{
+  "fastapi-lite": [
+    ".env.example",
+    "README.md",
+    "app/__init__.py",
+    "app/api.py",
+    "app/core.py",
+    "app/db.py",
+    "app/items.py",
+    "app/main.py",
+    "app/manage.py",
+    "app/models.py",
+    "app/schemas.py",
+    "app/security.py",
+    "pytest.ini",
+    "requirements.in",
+    "requirements.lock",
+    "tests/test_api.py",
+    "tests/test_items.py"
+  ],
+  "django-crud": [
+    ".env.example",
+    "README.md",
+    "config/__init__.py",
+    "config/settings.py",
+    "config/urls.py",
+    "config/wsgi.py",
+    "manage.py",
+    "records/__init__.py",
+    "records/admin.py",
+    "records/migrations/0001_initial.py",
+    "records/migrations/__init__.py",
+    "records/models.py",
+    "records/tests.py",
+    "records/views.py",
+    "requirements.in",
+    "requirements.lock"
+  ]
+}

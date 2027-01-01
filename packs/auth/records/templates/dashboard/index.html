@@ -1,0 +1,138 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<header><small>{{ user.username }} / Private workspace</small>
+<form method="post" action="/dashboard/logout/">{% csrf_token %}<button>Sign out</button></form></header>
+<h1>My work</h1>
+{% if perms.records.add_item %}
+<form id="add" class="row"><textarea required rows="2" maxlength="120" aria-label="New item" placeholder="What needs doing?"></textarea>
+<button class="primary">Add item</button></form>
+{% endif %}
+<p id="notice" role="status" aria-live="polite">Loading items...</p>
+<ul id="list"></ul>
+<nav><button id="previous">Previous</button><button id="refresh">Refresh</button><button id="next">Next</button></nav>
+<template id="item">
+<li><form class="row">
+<input type="checkbox" aria-label="Completed" {% if not perms.records.change_item %}disabled{% endif %}>
+<textarea required rows="2" maxlength="120" aria-label="Title" {% if not perms.records.change_item %}readonly{% endif %}></textarea>
+{% if perms.records.change_item %}<button>Save</button>{% endif %}
+</form>{% if perms.records.delete_item %}<button type="button">Delete</button>{% endif %}</li>
+</template>
+<script>
+const byId = id => document.getElementById(id);
+const items = byId('list'), notice = byId('notice'), addForm = byId('add');
+const drafts = new Map();
+let offset = 0, busy = false;
+async function request(path, method = 'GET', data, tag) {
+  const headers = {'Content-Type':'application/json', 'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value};
+  if (method === 'PUT' || method === 'DELETE') {
+    if (!tag) throw Error('Missing item version. Refresh before editing.');
+    headers['If-Match'] = tag;
+  }
+  const res = await fetch('/dashboard/api/items/' + path, {
+    method, mode:'same-origin', credentials:'same-origin', headers,
+    body:JSON.stringify(data), signal:AbortSignal.timeout(8000)
+  });
+  if (res.status === 401 || res.status === 403) {
+    drafts.clear();
+    items.replaceChildren();
+  }
+  if (res.status === 401) { location.replace('/dashboard/login/'); throw Error('Session expired.'); }
+  if (res.status === 403) throw Error('Permission denied or session expired. Reload and sign in again.');
+  if (res.status === 412) throw Error('Another edit was saved. Refresh to review it before retrying.');
+  if (!res.ok) throw Error('Request failed. Refresh to check your items.');
+  if (method === 'POST') offset = Number(res.headers.get('X-Item-Offset'));
+  const body = res.status === 204 ? null : await res.json();
+  if (Array.isArray(body)) {
+    body.hasNext = res.headers.get('X-Has-Next') === 'true';
+    const tags = JSON.parse(res.headers.get('X-Item-ETags') || '{}');
+    for (const row of body) row.tag = tags[row.id];
+  }
+  return body;
+}
+function render(row) {
+  const li = byId('item').content.firstElementChild.cloneNode(true);
+  const check = li.querySelector('input'), title = li.querySelector('textarea');
+  check.checked = row.completed;
+  title.value = row.title;
+  const initial = title.value;
+  const draft = drafts.get(row.id);
+  if (draft) {
+    title.value = draft.title;
+    check.checked = draft.completed;
+  }
+  const conflict = draft && draft.tag !== row.tag;
+  li.capture = () => {
+    if (conflict || title.value !== initial || check.checked !== row.completed) {
+      drafts.set(row.id, {title:title.value, completed:check.checked, tag:draft?.tag ?? row.tag});
+    } else {
+      drafts.delete(row.id);
+    }
+  };
+  async function change(method, data) {
+    await request(row.id + '/', method, data, row.tag);
+    drafts.delete(row.id);
+    li.remove();
+  }
+  if (conflict) {
+    li.querySelector('form').onsubmit = event => event.preventDefault();
+    // Never pair a local draft with a newer version without the editor's consent.
+    li.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    const message = document.createElement('p'), discard = document.createElement('button');
+    message.textContent = 'Changed elsewhere. Saved ' + (row.completed ? '(completed)' : '(open)') + ' — ' + row.title;
+    discard.textContent = 'Use saved version';
+    discard.onclick = () => {
+      drafts.delete(row.id);
+      li.replaceWith(render(row));
+    };
+    li.append(message, discard);
+    return li;
+  }
+  li.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const data = {title:title.value === initial ? row.title : title.value, completed:check.checked};
+    run(() => change('PUT', data));
+  };
+  const remove = li.querySelector(':scope > button');
+  if (remove) remove.onclick = () => run(() => change('DELETE'));
+  return li;
+}
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  for (const li of items.children) li.capture();
+  const controls = [...document.querySelectorAll('main :is(button,input,textarea):enabled')];
+  controls.forEach(control => { control.disabled = true; });
+  notice.textContent = 'Loading items...';
+  let rows;
+  try {
+    if (action) await action();
+    rows = await request('?offset=' + offset);
+    if (!rows.length && offset > 0) {
+      offset -= 50;
+      rows = await request('?offset=' + offset);
+    }
+    items.replaceChildren(...rows.map(render));
+    notice.textContent = rows.length ? rows.filter(r => r.completed).length + ' of ' + rows.length + ' completed on this page' : 'No items on this page.';
+  } catch (err) {
+    notice.textContent = err instanceof TypeError || err.name === 'TimeoutError' ? 'Server unavailable. Try Refresh.' : err.message;
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    byId('previous').disabled = offset === 0;
+    byId('next').disabled = !rows?.hasNext || offset >= 1000000;
+    busy = false;
+  }
+}
+if (addForm) addForm.onsubmit = event => {
+  event.preventDefault();
+  run(async () => {
+    await request('', 'POST', {title:addForm.querySelector('textarea').value, completed:false});
+    addForm.reset();
+  });
+};
+byId('previous').onclick = () => run(() => {offset = Math.max(0, offset - 50);});
+byId('next').onclick = () => run(() => {offset += 50;});
+byId('refresh').onclick = () => run();
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+run();
+</script>
+{% endblock %}

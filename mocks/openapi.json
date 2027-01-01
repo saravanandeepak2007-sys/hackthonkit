@@ -914,6 +914,7 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Title"
           },
           "completed": {
@@ -935,6 +936,7 @@
             "type": "string",
             "maxLength": 120,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Title"
           },
           "completed": {

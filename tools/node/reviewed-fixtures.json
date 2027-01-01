@@ -1,0 +1,16 @@
+{
+  "bruno/bruno.json": "d6e75fa81b612573c1fc5a4fefa4513d775ebef4147a70c45d8c270d203f23aa",
+  "bruno/create-item.bru": "f935441d03fdaf607187cd82fbcbef782eae5ee5cc64fbba835dd82a7b7e7045",
+  "bruno/delete-item.bru": "f853f6b899f024564a003a92af9811b3419c326e4a2a78c85ee8fd14f9ce023a",
+  "bruno/environments/ci.bru": "9aa847c1bef86c3c53043d90f51e6b6f3443248f2d8f43aefc04a03b62312db7",
+  "bruno/forbidden.bru": "f26ed463f9007b4f8f45a96651011c3df09c7336d797ed2c0de5e76edd91301f",
+  "bruno/get-item.bru": "4967b1eaca6f06388b8e3afc316e9442f520f903714093ccb0450929696c2d61",
+  "bruno/health.bru": "684e1dad06b1ec1c92e6583a5e63c75e269bef72d7c4c1427460a4289a865cc2",
+  "bruno/invalid-item.bru": "a7d477682f947b0e0d68b18753a8b914d2fbf2eb2bd8c143a72b29fe38624851",
+  "bruno/list-items.bru": "7a58dfb03d886f3333424880e765dd75dfee6016a2f0897df5daeecf01520eb2",
+  "bruno/missing-item.bru": "8f2b73cbe40217b74b5830c6b569f6fa134c377576cb4255de6e7371d0802c46",
+  "bruno/unauthorized.bru": "61f204186525071dba47883c7f765603a32e540238c390b803c5f8d9ffd7b128",
+  "bruno/update-item.bru": "c04f6ca3ddafad916892f85212dfdef16f9faeafdcf402ad949a49237bb100ed",
+  "mocks/mockoon.json": "9f1c5a8562904f7695d84e4e38642a24062330576890c3f3095f0a0c58c55919",
+  "mocks/openapi.json": "40484c1e9af0107abb1011bcce20019ad113f8acb1574de70f61d98006dcf084"
+}

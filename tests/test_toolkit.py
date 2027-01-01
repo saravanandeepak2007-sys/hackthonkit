@@ -92,6 +92,9 @@ def test_mock_scenarios_over_http(mock_url):
             assert response.json() == fixture["body"]
         assert client.post("/api/v1/items", json={"title": "Example"}).status_code == 201
         assert client.post("/api/v1/items", json={"title": ""}).status_code == 422
+        assert client.post("/api/v1/items", json={"title": " " * 5}).status_code == 422
+        assert client.post("/api/v1/items", json={"title": " " + "a" * 120}).status_code == 422
+        assert client.post("/api/v1/items", json={"title": " x "}).json()["title"] == "x"
         assert client.delete("/api/v1/items/1").status_code == 204
         assert client.get("/missing").status_code == 404
 

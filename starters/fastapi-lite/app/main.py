@@ -10,16 +10,19 @@ from .core import Settings
 from .db import Base, connect
 
 
-def create_app(settings=None):
+def create_app(settings=None, *, initialize_schema=True):
     settings = settings or Settings()
-    engine, sessions = connect(settings.database_url)
+    engine, sessions = connect(settings.database_url, sqlite_timeout_ms=settings.sqlite_timeout_ms)
 
     @asynccontextmanager
     async def lifespan(app):
         # Initial schema only. Existing projects need reviewed migrations for changes.
-        Base.metadata.create_all(engine)
-        yield
-        engine.dispose()
+        try:
+            if initialize_schema:
+                Base.metadata.create_all(engine)
+            yield
+        finally:
+            engine.dispose()
 
     app = FastAPI(title="Hackathon FastAPI Lite", version="1.0.0", lifespan=lifespan)
     app.state.sessions = sessions

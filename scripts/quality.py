@@ -48,6 +48,7 @@ def main():
         "starters/django-crud/config",
         "starters/django-crud/records",
         "integrations",
+        "packs",
         "scripts",
         "mocks",
     ]
@@ -55,6 +56,7 @@ def main():
         str(executable),
         "-m",
         "bandit",
+        "-q",  # Keep progress bars out of JSON when the scan exceeds 50 files.
         "-r",
         *targets,
         "-c",

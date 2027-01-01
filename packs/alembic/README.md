@@ -1,0 +1,7 @@
+## Optional Alembic workflow
+
+This template is unverified until an approved isolated environment runs the rehearsal. No Alembic packages are installed by the generator. For CPython 3.11, review requirements.lock and requirements-alembic.lock together before installing them with both -r arguments in a new environment. The second lock adds Alembic, Mako and MarkupSafe. SQLAlchemy and typing-extensions come from the starter.
+
+From this directory run python check_migrations.py on disposable data first. It upgrades the frozen starter baseline through the additional owner/completed index, checks model drift, downgrades the index, upgrades again and verifies restoration. Use a new SQLite file. Stop writers and back up before upgrades. Never stamp an existing database by assumption. Existing unversioned databases need separate schema review and a rehearsed data transfer.
+
+Run python -m alembic upgrade head before creating users or starting app.migrated:app. Compare python -m alembic current with python -m alembic heads. Use create-user with --existing-schema as shown below. This checks table presence only, so verify the revision separately. Never use init-db or the default app entry point for this profile. The baseline cannot be dropped by downgrade. Recover by restoring the backup to a fresh path with the matching application version. Review every generated revision before execution. The HTTP contract matches foundation.

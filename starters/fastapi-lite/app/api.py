@@ -1,11 +1,13 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from .db import session
+from .items import owned_items, page, write_transaction
 from .models import Item, User
 from .schemas import Error, Health, ItemInput, ItemOutput
 from .security import dummy_hash, password_hasher
@@ -37,8 +39,23 @@ def writable(user):
         raise HTTPException(403, "Write permission required")
 
 
+def check_integer(value, source, name):
+    # Preserve the public OpenAPI parameters and report non-representable DB values as 422.
+    if not -(2**63) <= value < 2**63:
+        raise RequestValidationError(
+            [
+                {
+                    "type": "value_error",
+                    "loc": (source, name),
+                    "msg": "Expected a signed 64-bit integer",
+                }
+            ]
+        )
+
+
 def owned(db, user, item_id):
-    item = db.scalar(select(Item).where(Item.id == item_id, Item.owner_id == user.id))
+    check_integer(item_id, "path", "item_id")
+    item = db.scalar(owned_items(user).where(Item.id == item_id))
     if item is None:
         raise HTTPException(404, "Item not found")
     return item
@@ -60,17 +77,16 @@ def health(db: DB):
 def list_items(
     db: DB, user: USER, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)
 ):
-    return db.scalars(
-        select(Item).where(Item.owner_id == user.id).order_by(Item.id).offset(offset).limit(limit)
-    ).all()
+    check_integer(offset, "query", "offset")
+    return page(db, user, limit, offset)
 
 
 @router.post("/api/v1/items", response_model=ItemOutput, status_code=201, responses=errors)
 def create_item(body: ItemInput, db: DB, user: USER):
     writable(user)
     item = Item(**body.model_dump(), owner_id=user.id)
-    db.add(item)
-    db.commit()
+    with write_transaction(db):
+        db.add(item)
     return item
 
 
@@ -83,14 +99,14 @@ def get_item(item_id: int, db: DB, user: USER):
 def update_item(item_id: int, body: ItemInput, db: DB, user: USER):
     writable(user)
     item = owned(db, user, item_id)
-    item.title, item.completed = body.title, body.completed
-    db.commit()
+    with write_transaction(db):
+        item.title, item.completed = body.title, body.completed
     return item
 
 
 @router.delete("/api/v1/items/{item_id}", status_code=204, responses=errors)
 def delete_item(item_id: int, db: DB, user: USER):
     writable(user)
-    db.delete(owned(db, user, item_id))
-    db.commit()
+    with write_transaction(db):
+        db.delete(owned(db, user, item_id))
     return Response(status_code=204)

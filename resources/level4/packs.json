@@ -1,0 +1,81 @@
+{
+  "foundation": {
+    "starters": [
+      "fastapi-lite"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "app/foundation.py",
+      "contracts/ready.json",
+      "tests/test_foundation.py"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "purpose": "Exact origins and SQLite readiness for FastAPI"
+  },
+  "database": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "test_recovery.py"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "shared_files": {
+      "backup_sqlite.py": "scripts/backup_sqlite.py"
+    },
+    "purpose": "Local SQLite backup and recovery"
+  },
+  "auth": {
+    "starters": [
+      "django-crud"
+    ],
+    "requires": [
+      "database"
+    ],
+    "conflicts": [],
+    "files": [
+      "contracts/dashboard.json",
+      "records/dashboard.py",
+      "records/management/__init__.py",
+      "records/management/commands/__init__.py",
+      "records/management/commands/create_dashboard_user.py",
+      "records/templates/dashboard/base.html",
+      "records/templates/dashboard/index.html",
+      "records/templates/dashboard/login.html",
+      "records/test_dashboard.py"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "purpose": "Same-origin Django sessions and owner-scoped dashboard"
+  },
+  "alembic": {
+    "starters": [
+      "fastapi-lite"
+    ],
+    "requires": [
+      "foundation",
+      "database"
+    ],
+    "conflicts": [],
+    "files": [
+      "alembic.ini",
+      "app/migrated.py",
+      "app/migration_metadata.py",
+      "check_migrations.py",
+      "migrations/env.py",
+      "migrations/script.py.mako",
+      "migrations/versions/0001_baseline.py",
+      "migrations/versions/0002_completed_index.py",
+      "requirements-alembic.lock"
+    ],
+    "evidence": "template-only",
+    "lock": "requirements-alembic.lock",
+    "purpose": "Optional FastAPI SQLite migration template"
+  }
+}

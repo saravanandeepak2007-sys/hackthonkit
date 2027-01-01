@@ -1,48 +1,51 @@
 """Copy a tested foundation without runtime data. Refuse existing destinations."""
 
 import argparse
-import shutil
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def create(starter, destination):
-    destination = Path(destination).resolve()
+def starter_files(starter):
+    inventory = json.loads((ROOT / "resources/level4/starters.json").read_text(encoding="utf-8"))
+    if starter not in inventory:
+        raise ValueError("Unknown starter")
     source = ROOT / "starters" / starter
-    if destination.exists():
-        raise FileExistsError("Destination already exists; nothing overwritten")
-    if source == destination or source in destination.parents:
-        raise ValueError("Destination must be outside the source starter")
-    ignore = shutil.ignore_patterns(
-        ".venv",
-        ".env",
-        ".env.*",
-        "*.sqlite*",
-        "*.db*",
-        "__pycache__",
-        ".pytest_cache",
-        ".git",
-        "*.log",
-    )
-
-    def filtered(directory, names):
-        excluded = set(ignore(directory, names))
-        excluded.discard(".env.example")
-        return excluded
-
-    shutil.copytree(source, destination, ignore=filtered)
-    shutil.copy2(ROOT / ".gitignore", destination / ".gitignore")
-    (destination / "AGENTS.md").write_text(
+    files = {}
+    for relative in inventory[starter]:
+        file = source / relative
+        if (
+            Path(relative).is_absolute()
+            or ".." in Path(relative).parts
+            or not file.resolve().is_relative_to(source)
+            or file.resolve() != file
+        ):
+            raise ValueError("Unsafe starter file")
+        files[relative] = file.read_bytes()
+    files[".gitignore"] = (ROOT / ".gitignore").read_bytes()
+    files["AGENTS.md"] = (
         "# Derived Python backend\n\n"
         "Read README.md for local setup and tests. This is a copied foundation; record the approved project architecture, API contract and module owners before implementing project features.\n\n"
         "Budget: zero additional spending. Protect credentials and owner permissions; use established security libraries. Keep environment files, databases and virtual environments out of Git.\n\n"
-        "Run documented tests and report actual results, blocked checks and architecture deviations. Do not silently change contracts. Do not commit, push, deploy or enable billing without authorization.\n",
-        encoding="utf-8",
-    )
-    # Keep Django setup independent of the parent toolkit after copying.
+        "Run documented tests and report actual results, blocked checks and architecture deviations. Do not silently change contracts. Do not commit, push, deploy or enable billing without authorization.\n"
+    ).encode()
     if starter == "django-crud":
-        shutil.copy2(ROOT / "scripts" / "init_django_env.py", destination / "init_env.py")
+        files["init_env.py"] = (ROOT / "scripts/init_django_env.py").read_bytes()
+    return files
+
+
+def create(starter, destination):
+    destination = Path(destination).resolve()
+    files = starter_files(starter)
+    if destination.is_relative_to(ROOT / "starters" / starter):
+        raise ValueError("Destination must be outside the source starter")
+    destination.mkdir(parents=True, exist_ok=False)
+    for relative, body in files.items():
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(body)
     return destination
 
 
