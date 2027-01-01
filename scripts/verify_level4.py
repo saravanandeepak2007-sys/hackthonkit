@@ -4,8 +4,9 @@ import argparse
 import itertools
 import json
 import runpy
+from functools import cache
 
-from create_project import ROOT, assemble, manifests
+from create_project import ROOT, assemble, manifests, pack_bytes, starter_files
 
 
 def preflight():
@@ -20,6 +21,10 @@ def preflight():
             raise ValueError(f"Invalid manifest for {name}")
         for starter in spec["starters"]:
             assemble(starter, [name])
+    # Snapshot invariant files for this exhaustive pass only. Normal exports read afresh.
+    load_starter = cache(starter_files)
+    read = cache(pack_bytes)
+    checked = set()
     count = 0
     for starter in starters:
         names = [name for name, spec in registry.items() if starter in spec["starters"]]
@@ -27,8 +32,13 @@ def preflight():
             for subset in itertools.combinations(names, size):
                 if any(set(registry[name]["conflicts"]) & set(subset) for name in subset):
                     continue
-                _, files = assemble(starter, subset)
+                _, files = assemble(starter, subset, load_starter=load_starter, read=read)
                 for path, data in files.items():
+                    # Byte-identical sources recur across optional combinations.
+                    if (path, data) in checked:
+                        continue
+                    if path.endswith((".py", ".json")):
+                        checked.add((path, data))
                     if path.endswith(".py"):
                         compile(data, path, "exec")
                     elif path.endswith(".json"):

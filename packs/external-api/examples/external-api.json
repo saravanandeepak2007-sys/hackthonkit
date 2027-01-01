@@ -1,0 +1,10 @@
+{
+  "inventory": {
+    "domain": "stock.example.invalid",
+    "path": "/v1/status"
+  },
+  "orders": {
+    "domain": "orders.example.invalid",
+    "path": "/v1/status"
+  }
+}

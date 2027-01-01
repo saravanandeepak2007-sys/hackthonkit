@@ -27,6 +27,14 @@ EXTRA_MINUTES = {
 def select(req):
     errors = list(Draft202012Validator(load("requirements.schema.json")).iter_errors(req))
     if errors:
+        if any(
+            error.json_path == "$.external_api" and error.validator == "const" for error in errors
+        ):
+            raise ValueError("api-aggregation requires external_api set to required")
+        if any(
+            error.json_path == "$.features" and error.validator == "contains" for error in errors
+        ):
+            raise ValueError("api_profile requires the api-aggregation feature")
         raise ValueError("Invalid brief at " + errors[0].json_path)
     catalog = load("catalog.json")["resources"]
     features, ready = set(req["features"]), set(req["ready"])
@@ -35,9 +43,11 @@ def select(req):
     registry = json.loads((DATA.parent / "level4/packs.json").read_text(encoding="utf-8"))
     blocks = []
     missing = list(req.get("unsupported_requirements", []))
-    if "file-processing" in features:
+    csv_readings = "file-processing" in features and req.get("file_profile") == "readings-csv"
+    status_feeds = "api-aggregation" in features and req.get("api_profile") == "two-status-feeds"
+    if "file-processing" in features and not csv_readings:
         missing.append("file-processing")
-    if "api-aggregation" in features:
+    if "api-aggregation" in features and not status_feeds:
         missing.append("api-aggregation")
     if missing:
         blocks.append("Manual implementation review required for " + ", ".join(missing))
@@ -87,7 +97,7 @@ def select(req):
             blocks.append("Supply monthly_active_users to verify the monthly active user allowance")
         elif monthly > 50000:
             blocks.append("Expected monthly active users exceed the catalog's Free allowance")
-    if req["external_api"] == "required" or "api-aggregation" in features:
+    if req["external_api"] == "required":
         need("httpx", "Bounded outbound HTTPS calls", 35, "api")
     if (auth == "managed" or "httpx" in needs) and network != "internet":
         blocks.append("Mandatory remote service cannot run offline. Fixtures are rehearsal only")
@@ -99,6 +109,12 @@ def select(req):
             risks.append(
                 "Confirm a single worker with persistent local storage or revise the brief"
             )
+    if csv_readings:
+        minutes += 25
+        risks.append("Limit CSV uploads before parsing and verify per-asset permissions")
+    if status_feeds:
+        minutes += 15
+        risks.append("Verify both status contracts, usage allowances and timeouts")
     if "inference" in features:
         need("ollama", "Required inference with locally licensed weights", 50)
         if not req["model_fit_verified"]:
@@ -190,6 +206,18 @@ def select(req):
                         + caveat
                     )
             starter = "fastapi-lite" if framework == "fastapi" else "django-crud"
+            if "postgres" in needs:
+                packs.append("postgres")
+            if status_feeds:
+                packs.append("external-api")
+            if "ollama" in needs:
+                packs.append("ai")
+            if "mqtt" in needs:
+                packs.append("iot")
+            if csv_readings:
+                packs.append("files")
+            if channel == "sse" and "twin" in needs:
+                packs.append("realtime")
             additional_work = [
                 key for key in stack if key not in {framework, "sqlite", "local-auth"}
             ]

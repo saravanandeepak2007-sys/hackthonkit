@@ -48,7 +48,8 @@
       "records/templates/dashboard/base.html",
       "records/templates/dashboard/index.html",
       "records/templates/dashboard/login.html",
-      "records/test_dashboard.py"
+      "records/test_dashboard.py",
+      "demo_dashboard.py"
     ],
     "evidence": "local-tested",
     "lock": null,
@@ -74,8 +75,150 @@
       "migrations/versions/0002_completed_index.py",
       "requirements-alembic.lock"
     ],
-    "evidence": "template-only",
+    "evidence": "local-tested",
     "lock": "requirements-alembic.lock",
     "purpose": "Optional FastAPI SQLite migration template"
+  },
+  "stitch": {
+    "starters": [
+      "django-crud"
+    ],
+    "requires": [
+      "auth"
+    ],
+    "conflicts": [],
+    "files": [
+      "frontend/dashboard.mjs"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "purpose": "Same-origin Django client for a reviewed Stitch export. Synthetic UI only."
+  },
+  "postgres": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "check_postgres.py",
+      "contracts/postgres.json"
+    ],
+    "evidence": "mock-tested",
+    "lock": null,
+    "adapters": [
+      "postgres"
+    ],
+    "purpose": "Optional PostgreSQL adapter and gated temporary table probe. Starter ORM stays on SQLite."
+  },
+  "supabase": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "contracts/supabase.json",
+      "verify_projection.py"
+    ],
+    "evidence": "mock-tested",
+    "lock": null,
+    "adapters": [
+      "supabase"
+    ],
+    "purpose": "Bounded read-only RLS projection check using separate user sessions."
+  },
+  "external-api": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "status_summary.py",
+      "contracts/external-api.schema.json",
+      "examples/external-api.json"
+    ],
+    "evidence": "mock-tested",
+    "lock": null,
+    "adapters": [
+      "httpx"
+    ],
+    "purpose": "Two-feed status aggregation"
+  },
+  "ai": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "assistant_reply.py",
+      "contracts/ai.schema.json",
+      "examples/ai.json"
+    ],
+    "evidence": "mock-tested",
+    "lock": null,
+    "adapters": [
+      "ollama"
+    ],
+    "purpose": "Local Ollama question and answer"
+  },
+  "iot": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "device_feed.py",
+      "examples/iot.json"
+    ],
+    "evidence": "mock-tested",
+    "lock": null,
+    "adapters": [
+      "mqtt"
+    ],
+    "purpose": "Ordered device ingestion"
+  },
+  "files": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "readings_csv.py",
+      "contracts/files.schema.json",
+      "examples/files.json"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "adapters": [],
+    "purpose": "Bounded CSV temperature import"
+  },
+  "realtime": {
+    "starters": [
+      "fastapi-lite",
+      "django-crud"
+    ],
+    "requires": [],
+    "conflicts": [],
+    "files": [
+      "stream_state.py",
+      "examples/realtime.json"
+    ],
+    "evidence": "local-tested",
+    "lock": null,
+    "adapters": [
+      "twin"
+    ],
+    "purpose": "Versioned server-sent state events"
   }
 }

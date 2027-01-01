@@ -14,3 +14,7 @@ Login uses Django's same-origin form at /dashboard/login/ and logout requires PO
 The dashboard sends the current quoted ETag in If-Match for updates and deletes. Use the ETag from an item response or its entry in the X-Item-ETags list header. On 412, refresh and reconcile the latest record before retrying. Unsaved titles and completion changes survive list refreshes and saves to other rows in this tab. When versions conflict, copy any draft you need before selecting Use saved version. Reloading the browser, signing out or losing access clears drafts. Legacy clients omitting If-Match retain unconditional writes. Only authorized owners can read or change items.
 
 Local rehearsal only. No signup, recovery emails, login throttling or public hosting. Never expose a debug server. The original /api/v1/items stays read-only.
+
+### Disposable demo and recovery
+
+From the generated project, run python demo_dashboard.py with the prepared Django interpreter. It creates two synthetic users and separate checklists, tests logins, refuses cross-owner access and verifies both copies of a new SQLite backup. For a live local demo run python demo_dashboard.py --serve and set unique temporary passwords for Alice and Bob when prompted. Sign in as alice and bob in separate browser profiles. Stop with Ctrl+C. This disposable workflow always uses a private new database and discards it at exit. Use the database pack instructions separately for data that must persist.

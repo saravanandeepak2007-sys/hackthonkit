@@ -4,16 +4,21 @@ import argparse
 import json
 import os
 import re
+import sys
 from pathlib import Path, PureWindowsPath
 
 if __package__:
+    from .export_source import read_source
     from .new_project import ROOT, starter_files
 else:
+    from export_source import read_source
     from new_project import ROOT, starter_files
+
+    sys.path.insert(0, str(ROOT))
 
 
 def manifests():
-    return json.loads((ROOT / "resources/level4/packs.json").read_text(encoding="utf-8"))
+    return json.loads(pack_bytes(ROOT / "resources/level4/packs.json"))
 
 
 def resolve(starter, requested):
@@ -66,12 +71,20 @@ def replace_setup(text, old, new):
     return text.replace(old, new)
 
 
-def assemble(starter, requested):
-    files = starter_files(starter)
+def pack_bytes(source):
+    return read_source(ROOT, source)
+
+
+def assemble(starter, requested, *, load_starter=None, read=None):
+    if load_starter is None:
+        load_starter = starter_files
+    if read is None:
+        read = pack_bytes
+    files = load_starter(starter).copy()
     packs = resolve(starter, requested)
     notes = []
     if starter == "fastapi-lite":
-        files["contracts/starter.json"] = (ROOT / "api/openapi.json").read_bytes()
+        files["contracts/starter.json"] = read(ROOT / "api/openapi.json")
     outputs = {key.casefold() for key in files} | {"selection.json"}
     for name, spec in packs.items():
         shared = spec.get("shared_files", {})
@@ -89,15 +102,11 @@ def assemble(starter, requested):
             source = (
                 ROOT / shared[relative] if relative in shared else ROOT / "packs" / name / relative
             )
-            if (
-                source.resolve() != source
-                or not source.is_relative_to(ROOT)
-                or not source.is_file()
-            ):
-                raise ValueError(f"Missing or linked pack source {relative}")
-            files[relative] = source.read_bytes()
+            files[relative] = read(source)
             outputs.add(relative.casefold())
-        notes.append((ROOT / "packs" / name / "README.md").read_text(encoding="utf-8"))
+        notes.append(
+            read(ROOT / "packs" / name / "README.md").decode("utf-8").replace("\r\n", "\n")
+        )
     if starter == "fastapi-lite" and "database" in packs:
         config = files["pytest.ini"].decode("utf-8")
         files["pytest.ini"] = replace_setup(
@@ -111,15 +120,56 @@ def assemble(starter, requested):
             '    path("dashboard/", include("records.dashboard")),',
         )
         files["config/urls.py"] = ("\n".join(urls) + "\n").encode()
-    dependencies = pins(
-        [files["requirements.lock"]] + [files[p["lock"]] for p in packs.values() if p.get("lock")]
-    )
+    lock_paths = ["requirements.lock"] + [p["lock"] for p in packs.values() if p.get("lock")]
+    locks = [files[path] for path in lock_paths]
+    adapters = sorted({k for spec in packs.values() for k in spec.get("adapters", [])})
+    if adapters:
+        from integrations.level3.activate import bundle
+
+        plan, modules = bundle(adapters)
+        for filename, body in modules.items():
+            relative = "kit_adapters/" + filename
+            if any(
+                p.casefold() == relative.casefold() or p.casefold() == "kit_adapters" for p in files
+            ):
+                raise ValueError(f"Duplicate export {relative}")
+            files[relative] = body
+        if plan["pins"]:
+            lock_paths.append("kit_adapters/requirements.lock")
+            locks.append("".join(pin.split()[0] + "\n" for pin in plan["pins"]).encode())
+            if "check_dependencies.py" in outputs:
+                raise ValueError("Duplicate export check_dependencies.py")
+            files["check_dependencies.py"] = read(ROOT / "scripts/check_dependencies.py")
+            http_note = (
+                "Django HTTP helpers need HTTPX from the adapter lock. "
+                if starter == "django-crud" and "httpx_client" in plan["modules"]
+                else ""
+            )
+            notes.append(
+                "## Check selected dependencies\n\n"
+                "Use the project interpreter to run python check_dependencies.py before importing adapters. "
+                f"The starter lock alone may omit selected packages. {http_note}"
+                "Review selection.json and the separate locks. Only after installation approval, "
+                "set up the starter as shown below, then apply the adapter lock separately in that environment. "
+                "Use python -m pip install --only-binary=:all: --require-hashes -r kit_adapters/requirements.lock "
+                "on a supported platform. Rerun python check_dependencies.py and python -m pip check. "
+                "Stop on missing or mismatched pins."
+            )
+        notes.append(
+            "## Selected Level 3 adapters\n\nSee kit_adapters/config.example.json. "
+            "The hash-pinned kit_adapters/requirements.lock targets the prepared Windows CPython 3.11 platform. "
+            "Review missing pins and platform compatibility before separately approving installation. "
+            "No client is connected during export."
+        )
+    dependencies = pins(locks)
     summary = {
         "starter": starter,
         "packs": list(packs),
+        "adapters": adapters,
         "evidence": {key: value["evidence"] for key, value in packs.items()},
         "purpose": {key: value["purpose"] for key, value in packs.items()},
         "dependency_pins": dependencies,
+        "dependency_locks": lock_paths,
         "review": [
             "Exact pin conflicts checked. Review transitive compatibility before installing.",
             "Use only synthetic data for local demos. No installation or provisioning performed.",

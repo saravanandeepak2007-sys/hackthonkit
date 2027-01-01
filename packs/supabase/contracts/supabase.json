@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/rest/v1/{table}?select=id&limit=20",
+  "scope": "isolated two-user synthetic test table under RLS",
+  "authentication": [
+    "publishable key",
+    "short-lived user JWT"
+  ],
+  "expected": "one distinct known ID per user",
+  "write": false
+}

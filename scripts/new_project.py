@@ -4,26 +4,26 @@ import argparse
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+if __package__:
+    from .export_source import read_source
+else:
+    from export_source import read_source
+
+ROOT = Path(__file__).absolute().parents[1]
 
 
 def starter_files(starter):
-    inventory = json.loads((ROOT / "resources/level4/starters.json").read_text(encoding="utf-8"))
+    inventory = json.loads(read_source(ROOT, ROOT / "resources/level4/starters.json"))
     if starter not in inventory:
         raise ValueError("Unknown starter")
     source = ROOT / "starters" / starter
     files = {}
     for relative in inventory[starter]:
         file = source / relative
-        if (
-            Path(relative).is_absolute()
-            or ".." in Path(relative).parts
-            or not file.resolve().is_relative_to(source)
-            or file.resolve() != file
-        ):
+        if Path(relative).is_absolute() or ".." in Path(relative).parts:
             raise ValueError("Unsafe starter file")
-        files[relative] = file.read_bytes()
-    files[".gitignore"] = (ROOT / ".gitignore").read_bytes()
+        files[relative] = read_source(source, file)
+    files[".gitignore"] = read_source(ROOT, ROOT / ".gitignore")
     files["AGENTS.md"] = (
         "# Derived Python backend\n\n"
         "Read README.md for local setup and tests. This is a copied foundation; record the approved project architecture, API contract and module owners before implementing project features.\n\n"
@@ -31,7 +31,7 @@ def starter_files(starter):
         "Run documented tests and report actual results, blocked checks and architecture deviations. Do not silently change contracts. Do not commit, push, deploy or enable billing without authorization.\n"
     ).encode()
     if starter == "django-crud":
-        files["init_env.py"] = (ROOT / "scripts/init_django_env.py").read_bytes()
+        files["init_env.py"] = read_source(ROOT, ROOT / "scripts/init_django_env.py")
     return files
 
 

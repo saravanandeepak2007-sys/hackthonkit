@@ -1,0 +1,5 @@
+## Optional Supabase
+
+No provisioning, login or writes are included. Recheck the Free plan, remaining quotas, pause policy, owner access and RLS grants before any hosted use. Never enable billing. For a separately authorized read of a dedicated synthetic table, verify_projection.verify takes a reviewed project domain, table, publishable key, two distinct short-lived user tokens and the two corresponding expected IDs. Confirm the two fixture identities independently. Two tokens for the same user cannot prove isolation. Use distinct, known IDs of the exact expected type, either integers or nonempty strings up to 128 characters. Booleans are invalid. Pass approved=True only after approval. Keep all session data server-side and out of logs. Never use a service-role key.
+
+This checks one limited projection per user. It cannot prove that other queries, anonymous access or writes are safe. Review policies separately and test with least privilege. See contracts/supabase.json. Use the local Django dashboard and SQLite for the offline demo.

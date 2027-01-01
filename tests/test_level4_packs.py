@@ -77,7 +77,8 @@ def test_optional_migration_export_without_install(tmp_path):
     path = tmp_path / "demo"
     preview = projects.generate("fastapi-lite", ["alembic"], path)
     assert preview["packs"] == ["foundation", "database", "alembic"]
-    assert preview["evidence"]["alembic"] == "template-only"
+    assert preview["evidence"]["alembic"] == "local-tested"
+    assert "check_migrations.py" in preview["files"]
     assert "alembic" in preview["dependency_pins"]
     assert not path.exists()
     projects.generate("fastapi-lite", ["alembic"], path, approved=True)

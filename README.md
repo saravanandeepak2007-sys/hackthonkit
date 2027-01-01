@@ -2,7 +2,7 @@
 
 Local, team-controlled resources for four Python developers, a zero-additional-cost budget, a six-hour backend target and a twelve-hour prototype target. This is preparation material, not an approved architecture for a real project.
 
-For a local two-user dashboard or a modular FastAPI export, follow the [Level 4 Phase 1 guide](docs/LEVEL4_PHASE1.md). Start with a preview. The optional Alembic pack still needs separate installation approval and runtime verification.
+For a local two-user dashboard or a modular FastAPI export, follow the [Level 4 Phase 1 guide](docs/LEVEL4_PHASE1.md). Start with a preview. See [Level 4 integrations, feature packs and measured rehearsals](docs/LEVEL4_WORKFLOWS.md). The optional Alembic rehearsal passed in a disposable environment. Any installation still requires separate approval.
 
 ## Start here (PowerShell)
 

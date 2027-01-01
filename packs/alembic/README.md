@@ -1,6 +1,6 @@
 ## Optional Alembic workflow
 
-This template is unverified until an approved isolated environment runs the rehearsal. No Alembic packages are installed by the generator. For CPython 3.11, review requirements.lock and requirements-alembic.lock together before installing them with both -r arguments in a new environment. The second lock adds Alembic, Mako and MarkupSafe. SQLAlchemy and typing-extensions come from the starter.
+The disposable SQLite rehearsal passed on Windows CPython 3.11 with the pinned wheels. Repeat in the approved target environment before adoption. No Alembic packages are installed by the generator. For CPython 3.11, review requirements.lock and requirements-alembic.lock together before installing them with both -r arguments in a new environment. The second lock adds Alembic, Mako and MarkupSafe. SQLAlchemy and typing-extensions come from the starter.
 
 From this directory run python check_migrations.py on disposable data first. It upgrades the frozen starter baseline through the additional owner/completed index, checks model drift, downgrades the index, upgrades again and verifies restoration. Use a new SQLite file. Stop writers and back up before upgrades. Never stamp an existing database by assumption. Existing unversioned databases need separate schema review and a rehearsed data transfer.
 

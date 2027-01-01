@@ -13,18 +13,18 @@ python scripts/create_project.py --starter django-crud --packs auth --destinatio
 python scripts/create_project.py --starter fastapi-lite --packs foundation database --destination ..\api-demo --preview
 ```
 
-Review the [selection policy](LEVEL3_SELECTION_POLICY.md), blockers, estimates, fallbacks, remaining work and evidence. Four Level 3 examples cover AI, management, IoT and digital twins. The [documents](../resources/level4/cases/documents.json) and [external API](../resources/level4/cases/external-api.json) examples intentionally return exit 2. Their required file processing and API aggregation features still need implementation.
+Review the [selection policy](LEVEL3_SELECTION_POLICY.md), blockers, estimates, fallbacks, remaining work and evidence. Four Level 3 examples cover AI, management, IoT and digital twins. The [documents](../resources/level4/cases/documents.json) and [external API](../resources/level4/cases/external-api.json) examples intentionally return exit 2. These briefs leave the provider or file contract unspecified. For the supported narrow profiles see [Level 4 workflows](LEVEL4_WORKFLOWS.md).
 
 | Pack | Starter | Effect |
 | --- | --- | --- |
 | `auth` | Django | Adds the session dashboard in the generated copy and selects `database`. |
 | `database` | Either | Includes the shared SQLite backup helper and a recovery test. |
 | `foundation` | FastAPI | Adds exact-origin checks, a readiness endpoint, examples and tests. |
-| `alembic` | FastAPI | Includes `foundation` and `database`. Template only. Installation and runtime testing are pending. |
+| `alembic` | FastAPI | Includes `foundation` and `database`. SQLite migration and recovery tested with a disposable installation. |
 
 [Starter files](../resources/level4/starters.json) and [pack manifests](../resources/level4/packs.json) define the export. Preview is the default. The generator resolves dependencies, checks paths and exact pin conflicts, and prints the resulting files. Matching pins alone cannot establish runtime compatibility. The destination must be absent, outside the toolkit, with an existing parent. Review any partial export after an I/O failure and retry in a fresh directory.
 
-For an approved architecture and destination, replace `--preview` with `--approved` on **one** generator command. This writes a standalone copy with `selection.json`, instructions, contracts and tests. No installations, credentials, environments, database files or Git operations are included. [Level 3 adapters](LEVEL3_USAGE.md) remain a separate opt-in export.
+For an approved architecture and destination, replace `--preview` with `--approved` on **one** generator command. This writes a standalone copy with `selection.json`, instructions, contracts and tests. No installations, credentials, environments, database files or Git operations are included. The newer optional feature packs include just their selected [Level 3 adapters](LEVEL3_USAGE.md). Standalone adapter export remains available.
 
 ## Rehearse the two-user dashboard
 

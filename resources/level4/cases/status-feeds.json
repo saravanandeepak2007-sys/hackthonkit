@@ -1,0 +1,23 @@
+{
+  "category": "external-api",
+  "features": [
+    "api-aggregation"
+  ],
+  "users": 8,
+  "auth": "sessions",
+  "writes": "light",
+  "updates": "periodic",
+  "external_api": "required",
+  "connectivity": "internet",
+  "deployment": "loopback",
+  "ram_gb": 8,
+  "free_disk_gb": 12,
+  "gpu": "none",
+  "model_fit_verified": false,
+  "ready": [
+    "api"
+  ],
+  "budget_inr": 0,
+  "hours": 6,
+  "api_profile": "two-status-feeds"
+}
