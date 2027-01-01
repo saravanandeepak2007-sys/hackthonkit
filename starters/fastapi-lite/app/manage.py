@@ -3,7 +3,7 @@
 import argparse
 import getpass
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 
 from .core import Settings
 from .db import Base, connect
@@ -16,10 +16,20 @@ def main():
     parser.add_argument("command", choices=["init-db", "create-user"])
     parser.add_argument("--username")
     parser.add_argument("--read-only", action="store_true")
+    parser.add_argument(
+        "--existing-schema", action="store_true", help="Require tables managed by migrations"
+    )
     args = parser.parse_args()
-    engine, sessions = connect(Settings().database_url)
+    if args.existing_schema and args.command != "create-user":
+        parser.error("--existing-schema is only valid with create-user")
+    settings = Settings()
+    engine, sessions = connect(settings.database_url, sqlite_timeout_ms=settings.sqlite_timeout_ms)
     try:
-        Base.metadata.create_all(engine)
+        if args.existing_schema:
+            if set(Base.metadata.tables) - set(inspect(engine).get_table_names()):
+                parser.error("Missing starter tables. Run the approved migrations first")
+        else:
+            Base.metadata.create_all(engine)
         if args.command == "create-user":
             if (
                 not args.username

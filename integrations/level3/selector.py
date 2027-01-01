@@ -15,15 +15,42 @@ def load(name):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
+# Planning allowances for work beyond the resources already priced by need() and channel.
+EXTRA_MINUTES = {
+    "public-endpoint": 20,
+    "dashboard-crud": 30,
+    "deployment-hardening": 40,
+    "persistent-storage": 20,
+}
+
+
 def select(req):
     errors = list(Draft202012Validator(load("requirements.schema.json")).iter_errors(req))
     if errors:
+        if any(
+            error.json_path == "$.external_api" and error.validator == "const" for error in errors
+        ):
+            raise ValueError("api-aggregation requires external_api set to required")
+        if any(
+            error.json_path == "$.features" and error.validator == "contains" for error in errors
+        ):
+            raise ValueError("api_profile requires the api-aggregation feature")
         raise ValueError("Invalid brief at " + errors[0].json_path)
     catalog = load("catalog.json")["resources"]
     features, ready = set(req["features"]), set(req["ready"])
     network, deployment = req["connectivity"], req["deployment"]
     auth = req["auth"]
+    registry = json.loads((DATA.parent / "level4/packs.json").read_text(encoding="utf-8"))
     blocks = []
+    missing = list(req.get("unsupported_requirements", []))
+    csv_readings = "file-processing" in features and req.get("file_profile") == "readings-csv"
+    status_feeds = "api-aggregation" in features and req.get("api_profile") == "two-status-feeds"
+    if "file-processing" in features and not csv_readings:
+        missing.append("file-processing")
+    if "api-aggregation" in features and not status_feeds:
+        missing.append("api-aggregation")
+    if missing:
+        blocks.append("Manual implementation review required for " + ", ".join(missing))
     needs = {}
     minutes = 0
     risks = [
@@ -65,13 +92,14 @@ def select(req):
         )
     if auth == "managed":
         need("managed-auth", "Delegated login is mandatory", 55, "identity")
-        if req["users"] > 50000:
-            blocks.append(
-                "Simultaneous users exceed the catalog's Free monthly active user allowance"
-            )
+        monthly = req.get("monthly_active_users")
+        if monthly is None:
+            blocks.append("Supply monthly_active_users to verify the monthly active user allowance")
+        elif monthly > 50000:
+            blocks.append("Expected monthly active users exceed the catalog's Free allowance")
     if req["external_api"] == "required":
         need("httpx", "Bounded outbound HTTPS calls", 35, "api")
-    if (auth == "managed" or req["external_api"] == "required") and network != "internet":
+    if (auth == "managed" or "httpx" in needs) and network != "internet":
         blocks.append("Mandatory remote service cannot run offline. Fixtures are rehearsal only")
     if req["writes"] == "concurrent":
         need("postgres", "Sustained concurrent writers require a shared database", 45, "postgres")
@@ -81,6 +109,12 @@ def select(req):
             risks.append(
                 "Confirm a single worker with persistent local storage or revise the brief"
             )
+    if csv_readings:
+        minutes += 25
+        risks.append("Limit CSV uploads before parsing and verify per-asset permissions")
+    if status_feeds:
+        minutes += 15
+        risks.append("Verify both status contracts, usage allowances and timeouts")
     if "inference" in features:
         need("ollama", "Required inference with locally licensed weights", 50)
         if not req["model_fit_verified"]:
@@ -115,7 +149,7 @@ def select(req):
         "django": (
             155,
             "Built-in sessions, ORM and admin",
-            "Implement and test JSON writes separately from the read-only API",
+            "Use Django permissions and verify object ownership",
         ),
     }
     channels = {
@@ -160,9 +194,57 @@ def select(req):
                 caveat += ". Update delay is at least one interval in the worst case"
             if channel == "sse":
                 caveat += ". Use an authenticated streaming client for header-based auth"
+            packs = []
+            if framework == "fastapi":
+                packs.append("foundation")
+            if "sqlite" in needs:
+                packs.append("database")
+                if framework == "django" and auth in {"demo", "sessions"}:
+                    packs.append("auth")
+                    caveat = (
+                        "Use the separate session dashboard. Starter item API remains read-only. "
+                        + caveat
+                    )
+            starter = "fastapi-lite" if framework == "fastapi" else "django-crud"
+            if "postgres" in needs:
+                packs.append("postgres")
+            if status_feeds:
+                packs.append("external-api")
+            if "ollama" in needs:
+                packs.append("ai")
+            if "mqtt" in needs:
+                packs.append("iot")
+            if csv_readings:
+                packs.append("files")
+            if channel == "sse" and "twin" in needs:
+                packs.append("realtime")
+            additional_work = [
+                key for key in stack if key not in {framework, "sqlite", "local-auth"}
+            ]
+            if auth == "none":
+                additional_work.append("public-endpoint")
+                caveat += ". Starter routes remain protected. Approve a separate public endpoint"
+            if framework == "django" and "crud" in features and "auth" not in packs:
+                additional_work.append("dashboard-crud")
+                caveat += ". Implement owner-scoped browser writes for this configuration"
+            if deployment != "loopback":
+                additional_work.append("deployment-hardening")
+                caveat += ". Review TLS, cookies, hosts, identity and server configuration"
+            if deployment == "hosted" and "sqlite" in needs:
+                additional_work.append("persistent-storage")
+            extra_minutes = {
+                key: EXTRA_MINUTES[key] for key in additional_work if key in EXTRA_MINUTES
+            }
+            effort += sum(extra_minutes.values())
             options.append(
                 dict(
                     resources=list(stack),
+                    starter=starter,
+                    packs=packs,
+                    pack_evidence={name: registry[name]["evidence"] for name in packs},
+                    resource_evidence={name: catalog[name]["status"] for name in stack},
+                    additional_work=additional_work,
+                    extra_minutes=extra_minutes,
                     reasons=stack,
                     tradeoff=caveat,
                     estimated_minutes=effort,
@@ -184,6 +266,9 @@ def select(req):
         "implementation_authorized": False,
         "blockers": blocks,
         "recommendation": None if blocks else feasible[0]["resources"],
+        "recommended_packs": [] if blocks else feasible[0]["packs"],
+        "missing_requirements": sorted(set(missing)),
+        "estimate_basis": "heuristic, not measured",
         "options": sorted(options, key=lambda o: o["estimated_minutes"]),
         "risks": risks,
         "excluded": excluded,

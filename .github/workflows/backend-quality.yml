@@ -8,6 +8,10 @@ on:
       - "tests/**"
       - "integrations/**"
       - "resources/**"
+      - "packs/**"
+      - "contracts/**"
+      - "examples/**"
+      - "rehearsals/**"
       - "mocks/**"
       - "api/**"
       - "bruno/**"
@@ -45,6 +49,8 @@ jobs:
         run: python scripts/setup.py
       - name: Install pinned quality and native API tools
         run: python scripts/setup_level2.py --native
+      - name: Check pack manifests and standalone exports
+        run: python scripts/verify_level4.py --preflight-only
       - name: Ruff and reviewed Bandit checks
         run: python scripts/quality.py
       - name: FastAPI, Django, contracts, mocks and persistence tests

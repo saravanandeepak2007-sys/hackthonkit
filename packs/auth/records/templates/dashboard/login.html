@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<small>Local dashboard</small>
+<h1>Sign in to your workspace</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button class="primary" type="submit">Sign in</button></form>
+{% endblock %}

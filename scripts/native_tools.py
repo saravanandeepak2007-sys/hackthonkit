@@ -10,7 +10,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from native_env import native_env
+from native_env import copy_reviewed_inputs, native_env
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "starters/fastapi-lite"))
@@ -97,33 +97,43 @@ def main():
     report.parent.mkdir(exist_ok=True)
     try:
         mockoon, bruno = cli("@mockoon/cli"), cli("@usebruno/cli")
-        for name, command in [("mockoon", mockoon), ("bruno", bruno)]:
-            result = execute(command + ["--version"])
-            summary[name + "_version"] = result.stdout.strip()
         with tempfile.TemporaryDirectory(prefix="kit-native-") as directory:
             temporary = Path(directory)
+            copy_reviewed_inputs(ROOT, temporary)
+            tool_env = native_env()
+            for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"):
+                tool_env[key] = str(temporary)
+            for name, command in [("mockoon", mockoon), ("bruno", bruno)]:
+                result = execute(command + ["--version"], cwd=temporary, env=tool_env)
+                summary[name + "_version"] = result.stdout.strip()
             imported = temporary / "import.json"
             execute(
                 mockoon
                 + [
                     "import",
                     "--input",
-                    str(ROOT / "mocks/openapi.json"),
+                    str(temporary / "mocks/openapi.json"),
                     "--output",
                     str(imported),
                     "--disable-external-refs",
-                ]
+                ],
+                cwd=temporary,
+                env=tool_env,
             )
             generated = json.loads(imported.read_text())
-            saved = json.loads((ROOT / "mocks/mockoon.json").read_text())
+            saved = json.loads((temporary / "mocks/mockoon.json").read_text())
             check(routes(generated) == routes(saved), "Imported and saved Mockoon routes differ")
             summary["checks"].append("Native OpenAPI import and route comparison")
-            execute(mockoon + ["validate", "--data", str(ROOT / "mocks/mockoon.json")])
+            execute(
+                mockoon + ["validate", "--data", str(temporary / "mocks/mockoon.json")],
+                cwd=temporary,
+                env=tool_env,
+            )
             summary["checks"].append("Native Mockoon schema validation")
             command = mockoon + [
                 "start",
                 "--data",
-                str(ROOT / "mocks/mockoon.json"),
+                str(temporary / "mocks/mockoon.json"),
                 "--hostname",
                 "127.0.0.1",
                 "--port",
@@ -131,7 +141,7 @@ def main():
                 "--disable-log-to-file",
                 "--disable-admin-api",
             ]
-            with serve(command, ROOT, native_env()) as client:
+            with serve(command, temporary, tool_env) as client:
                 fixtures = json.loads((ROOT / "mocks/scenarios.json").read_text())
                 response = client.get("/health?scenario=unavailable")
                 check(
@@ -170,7 +180,7 @@ def main():
                     "Native Mockoon all six operations, seven item scenarios and health failure"
                 )
 
-            env = native_env()
+            env = tool_env.copy()
             server_env = native_env()
             server_env["KIT_DATABASE_URL"] = (
                 "sqlite:///" + (temporary / "fastapi.sqlite3").as_posix()
@@ -215,7 +225,7 @@ def main():
                     "--env-var",
                     "baseUrl=" + str(client.base_url).rstrip("/"),
                 ]
-                result = execute(command, cwd=ROOT / "bruno", env=env)
+                result = execute(command, cwd=temporary / "bruno", env=env)
                 summary["bruno_statuses"] = verify_bruno(result.stdout)
                 summary["checks"].append(
                     "Native Bruno collection against FastAPI: CRUD, 401, 403, 404 and 422"

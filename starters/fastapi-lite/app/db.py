@@ -1,4 +1,5 @@
 from sqlalchemy import create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
@@ -6,16 +7,19 @@ class Base(DeclarativeBase):
     pass
 
 
-def connect(url):
+def connect(url, *, sqlite_timeout_ms=5000):
+    sqlite = make_url(url).get_backend_name() == "sqlite"
     engine = create_engine(
-        url, connect_args={"check_same_thread": False} if url.startswith("sqlite:") else {}
+        url,
+        connect_args={"check_same_thread": False, "timeout": sqlite_timeout_ms / 1000}
+        if sqlite
+        else {},
     )
-    if url.startswith("sqlite:"):
+    if sqlite:
 
         @event.listens_for(engine, "connect")
         def sqlite_options(connection, _):
             connection.execute("PRAGMA foreign_keys=ON")
-            connection.execute("PRAGMA busy_timeout=5000")
 
     return engine, sessionmaker(engine, expire_on_commit=False)
 

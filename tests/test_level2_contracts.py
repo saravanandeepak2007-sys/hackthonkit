@@ -90,7 +90,9 @@ def test_workflow_structure_and_pins():
     )
     assert {"push", "pull_request"} <= set(workflow["on"])
     for trigger in ("push", "pull_request"):
-        assert "resources/**" in workflow["on"][trigger]["paths"]
+        assert {"resources/**", "packs/**", "contracts/**", "examples/**", "rehearsals/**"} <= set(
+            workflow["on"][trigger]["paths"]
+        )
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["quality"]
     assert job["runs-on"] == "ubuntu-latest"
@@ -104,6 +106,7 @@ def test_workflow_structure_and_pins():
             )
         if "run" in step:
             commands.append(step["run"])
+    assert "python scripts/verify_level4.py --preflight-only" in commands
     assert any("quality.py" in command for command in commands)
     assert any("verify.py" in command for command in commands)
     assert any("run_native.py" in command for command in commands)

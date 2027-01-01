@@ -1,0 +1,11 @@
+{
+  "scope": "local smoke test only",
+  "host": "127.0.0.1",
+  "port": 5432,
+  "database": "postgres",
+  "driver": "psycopg",
+  "connect_timeout_seconds": 3,
+  "write_scope": "temporary tables and rollback",
+  "foreign_key_violation": "23503",
+  "other_owner_rows_changed": 0
+}

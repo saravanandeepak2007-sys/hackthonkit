@@ -1,0 +1,6 @@
+{
+  "permitted": [
+    "sensor_1"
+  ],
+  "csv": "asset,temperature_c\nsensor_1,23.5\n"
+}

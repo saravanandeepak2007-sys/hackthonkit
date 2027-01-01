@@ -73,7 +73,8 @@ class Handler(BaseHTTPRequestHandler):
                 if (
                     not isinstance(body, dict)
                     or not isinstance(body.get("title"), str)
-                    or not 1 <= len(body["title"].strip()) <= 120
+                    or not 1 <= len(body["title"]) <= 120
+                    or not body["title"].strip()
                 ):
                     raise ValueError()
                 if set(body) - {"title", "completed"} or not isinstance(

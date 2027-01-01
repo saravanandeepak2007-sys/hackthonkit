@@ -1,0 +1,12 @@
+{
+  "path": "/ready",
+  "method": "GET",
+  "responses": {
+    "200": {
+      "status": "ok"
+    },
+    "503": {
+      "detail": "Database unavailable"
+    }
+  }
+}

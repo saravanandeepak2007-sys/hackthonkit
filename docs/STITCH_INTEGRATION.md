@@ -4,7 +4,7 @@ Use the exported frontend's actual framework. This guide creates no frontend and
 
 For Vite, run `python mocks/server.py` for browser preflight support. Use an ignored local `.env.local` with `VITE_API_BASE_URL=http://127.0.0.1:4010` for this mock, then `http://127.0.0.1:8000` for FastAPI. The native Mockoon fixture has automatic CORS disabled. Restart the frontend dev server after changing env configuration. Other frameworks have different public-variable conventions. Public variables must never contain secrets, service-role keys or passwords.
 
-Agree on `api/openapi.json` before implementation. An item input is `{ "title": "Synthetic task", "completed": false }`; output adds integer `id`. Titles are trimmed and limited to 1-120 characters. POST returns 201, DELETE 204 (no JSON), invalid input 422, failed auth 401, disallowed writes 403, missing or other-owner records 404, unexpected errors 500. Django's read-only API is a distinct contract.
+Agree on `api/openapi.json` before implementation. An item input is `{ "title": "Synthetic task", "completed": false }`; output adds integer `id`. Submit 1-120 characters including padding, with at least one non-whitespace character. Valid titles are trimmed afterward. POST returns 201, DELETE 204 (no JSON), invalid input 422, failed auth 401, disallowed writes 403, missing or other-owner records 404, unexpected errors 500. Django's read-only API is a distinct contract.
 
 Illustrative Vite/TypeScript helper (adapt to the approved authentication model):
 
@@ -33,6 +33,12 @@ Use `?scenario=validation`, `unauthorized`, `forbidden`, `missing`, `rate-limite
 
 Optional WebSockets require an approved endpoint, message schema, authentication at connection/message boundaries, origin validation, reconnect/backoff and cleanup. Browser WebSocket cannot set arbitrary Authorization headers. Do not put long-lived credentials in URLs. No WebSocket route is shipped; use polling unless requirements justify adding one.
 
-Integration completion means testing actual exported Stitch code against the real server: create/list/update/delete, refresh/persistence, two-user access isolation, invalid data, sign-out/session expiry and dependency failures. These browser checks remain unexecuted until a frontend exists.
+Integration completion means testing actual exported Stitch code against the real server: create/list/update/delete, refresh/persistence, two-user access isolation, invalid data, sign-out/session expiry and dependency failures. Actual Stitch acceptance remains pending until a matching frontend is available.
 
 Level 2 provides `tests/test_frontend_contract.py` as an executable substitute for contract/CORS/auth-boundary checks while a Stitch export is unavailable. It exercises JSON schemas, success/validation/auth failures, preflight origin handling and persistence-independent CRUD against temporary data. Run through `python scripts/verify.py`. It does not execute a browser or prove a real Stitch frontend integration.
+
+## Same-origin session workflow
+
+For a reviewed export, preview the Django `stitch` pack described in [Level 4 workflows](LEVEL4_WORKFLOWS.md). It includes [dashboard.mjs](../packs/stitch/frontend/dashboard.mjs), the auth pack and the dashboard contract. Keep development proxy and browser origin aligned. Use the existing login and logout forms, including CSRF. Call the client from the signed-in page with a fresh CSRF token and map the status codes in the pack README. The dashboard uses 400 for invalid fields and 412 for conflicting edits.
+
+Before accepting a real export, inspect its dependencies, public variables, forms and generated fetch calls. Replace placeholder data behind a single client boundary, then repeat the login, ownership, CRUD, refresh, validation, conflict and logout checks in the actual UI. Check permission and network errors without destroying drafts. Record the exact export, browser and observed results. The automated JavaScript checks use simulated responses. The separate local Chrome exercise used a synthetic page and real loopback Django backend.

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inventory": {
+          "type": "boolean"
+        },
+        "orders": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inventory",
+        "orders"
+      ]
+    }
+  },
+  "required": [
+    "available",
+    "services"
+  ]
+}

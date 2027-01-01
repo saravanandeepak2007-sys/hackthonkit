@@ -24,7 +24,9 @@ For offline reinstallation, predownload both lockfiles' wheels into an ignored `
 
 Run `python scripts/backup_sqlite.py --source PATH_TO_DATABASE --destination PATH_TO_NEW_BACKUP` to use SQLite's consistent backup API. The destination must not exist. Keep backups outside Git and protect them like credentials because user password hashes/private records may be present.
 
-Restore into a new path, configure KIT_DATABASE_URL or DJANGO_DB_PATH to point at that copy, and run integrity/application checks. Stop application writers before changing a live database path. Never overwrite a live database as an automated restore step. Test the complete user journey after restoration.
+Copy the snapshot through the same helper into a new path. Use --profile django or --profile fastapi to require the starter schema. Auto detection treats shared table names as starter evidence. For unrelated applications with overlapping names such as users, supply --profile generic on both calls. It skips only starter column and table matching. The django_session table name remains reserved for session removal. It checks SQLite integrity and foreign keys, purges restored Django sessions on the copy, and publishes exclusively on a local filesystem with hard links. The default timeout is 15 seconds. Never point a server directly at an old snapshot. Verify that users, password changes and permissions match current policy before restarting. Require fresh logins.
+
+After these checks, configure KIT_DATABASE_URL or DJANGO_DB_PATH to point at that copy, and run integrity/application checks. Stop application writers before changing a live database path. Never overwrite a live database as an automated restore step. Test the complete user journey after restoration.
 
 ## Manual account-switch test (not performed)
 
